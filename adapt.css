@@ -236,3 +236,66 @@
   .queries-card .section-heading:has(.ranking-downloads){align-items:flex-start;gap:14px;flex-direction:column}
 }
 @media(max-width:380px){.traffic-kpis{gap:8px}.traffic-metric{padding-left:8px}.traffic-metric .traffic-value{font-size:23px}.traffic-metric h3{font-size:11px}}
+
+.monthly-results .traffic-overview{margin-top:24px;padding:26px 30px 22px}
+.traffic-summary{padding-bottom:18px}
+.traffic-summary h3{font-size:22px;font-weight:700}
+.traffic-summary-period,.traffic-summary-before{color:var(--muted);font-size:13px;line-height:1.5}
+.traffic-summary-period{margin-top:4px}
+.traffic-summary-count{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:8px 0 5px}
+.traffic-summary-count strong{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.12}
+.traffic-summary-count>span:first-of-type{font-size:14px;color:var(--muted)}
+.traffic-summary-change,.rank-summary-change{border-radius:6px;padding:3px 7px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap}
+.traffic-summary-change.positive,.rank-summary-change.positive{color:var(--positive);background:var(--positive-soft)}
+.traffic-summary-change.negative,.rank-summary-change.negative{color:var(--negative);background:var(--negative-soft)}
+.traffic-summary-change.neutral{color:var(--muted);background:var(--page)}
+.traffic-channel-totals{display:flex;flex-wrap:wrap;gap:12px 26px;padding:0 0 18px;font-size:14px}
+.traffic-channel-totals small{margin-left:8px;color:var(--muted)}
+.weekly-traffic{padding-top:16px;border-top:1px solid var(--line);min-width:0}
+.weekly-traffic-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap}
+.weekly-traffic-heading h4{font-size:14px;margin:0;font-weight:600}
+.weekly-traffic .traffic-legend{margin:0;gap:8px 18px}
+.traffic-key-weekly{background:#087e78}
+.traffic-key-forecast{background:none;height:0;border-top:2px dashed #5d51bd}
+.weekly-traffic .traffic-chart{margin-top:8px}
+.weekly-traffic .traffic-chart text{stroke:none}
+.weekly-traffic-area{fill:#e8f4f2;stroke:none}
+.weekly-traffic-line{stroke:#087e78}
+.weekly-traffic-estimate{stroke:#5d51bd;stroke-dasharray:5 4}
+.weekly-traffic-point{fill:#087e78;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
+.weekly-traffic-point.estimated{fill:#5d51bd}
+.weekly-traffic .weekly-traffic-label{fill:#176a64;font-weight:700}
+.weekly-traffic .weekly-traffic-label.estimated{fill:#5d51bd}
+.traffic-projection{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 18px;color:var(--muted);font-size:12px;padding:10px 0 3px}
+.traffic-projection b{color:#5147a8;font-weight:600;margin-left:2px}
+.traffic-projection small{font-size:inherit}
+.traffic-summary-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;color:var(--muted);font-size:12px;margin-top:10px}
+.traffic-summary-footer a{display:inline-flex;align-items:center;gap:5px}
+.traffic-summary-footer svg{width:14px;height:14px}
+.monthly-results .engine-kpi-grid{margin-top:18px;gap:18px}
+.monthly-results .engine-kpi-card{padding:20px 24px}
+.monthly-results .engine-kpi-card .searcher-name{color:var(--ink);font-size:18px;margin:0 0 12px}
+.monthly-results .engine-kpi-metric h4{font-size:14px;line-height:1.4;margin-bottom:6px}
+.monthly-results .kpi-values{align-items:end;gap:7px}
+.monthly-results .kpi-values .number{font-size:28px;letter-spacing:-.02em;line-height:1.1;color:var(--ink);font-weight:700}
+.monthly-results .kpi-values .number.before{font-size:22px;color:var(--muted);font-weight:500}
+.monthly-results .kpi-period,.monthly-results .kpi-count{font-size:12px}
+.monthly-results .kpi-arrow{width:15px;height:15px;margin-bottom:4px}
+.monthly-results .rank-summary-change{align-self:end;margin-bottom:2px}
+@media(max-width:600px){
+  .monthly-results .traffic-overview{margin-top:18px;padding:19px 16px 17px}
+  .traffic-summary h3{font-size:19px}
+  .traffic-summary-count strong{font-size:32px}
+  .traffic-summary-period,.traffic-summary-before{font-size:12px}
+  .weekly-traffic .traffic-chart-mobile{max-width:none}
+  .weekly-traffic .traffic-chart-mobile text{font-size:10.5px}
+  .traffic-projection{gap:4px 12px}
+  .traffic-projection>span:first-child{flex-basis:100%}
+  .monthly-results .engine-kpi-grid{gap:12px}
+  .monthly-results .engine-kpi-card{padding:16px}
+  .monthly-results .kpi-values{gap:5px}
+  .monthly-results .kpi-values .number{font-size:23px}
+  .monthly-results .kpi-values .number.before{font-size:18px}
+  .monthly-results .rank-summary-change{padding-inline:5px;font-size:11px}
+  .monthly-results .kpi-arrow{width:12px;height:12px}
+}

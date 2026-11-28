@@ -25,6 +25,14 @@
     return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
       !Number.isNaN(Date.parse(value)) && new Date(value + 'T12:00:00Z').toISOString().slice(0,10) === value;
   }
+  function snapshotDate(snapshot, engine) {
+    const checkedAt = snapshot?.engines?.[engine]?.checkedAt;
+    if (validDate(checkedAt)) return checkedAt;
+    if (typeof checkedAt === 'string' && Number.isFinite(Date.parse(checkedAt))) {
+      return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(checkedAt));
+    }
+    return snapshot?.date;
+  }
   function rankChange(before, after, comparable, isNew = false) {
     if (!comparable || after === undefined) return {kind:'no_data', amount:null};
     if (isNew || before === undefined) return {kind:'new', amount:null};
@@ -62,26 +70,34 @@
     const beforeMap = new Map((before?.rows || []).map(r => [r.id, r]));
     const startMap = new Map((start?.rows || []).map(r => [r.id, r]));
     const afterMap = new Map(after.rows.map(r => [r.id, r]));
+    const pastRows = [start,before,...(rankings.history || [])]
+      .filter(snapshot => snapshot && snapshot.date.slice(0,7) < after.date.slice(0,7))
+      .flatMap(snapshot => snapshot.rows)
+      .filter(row => ENGINES.some(engine => own(row,engine) || ['found','not_found','error'].includes(row.observations?.[engine]?.status)));
+    const pastIds = new Set(pastRows.map(row => row.id));
+    const pastQueries = new Set(pastRows.map(row => normalize(row.query)));
     const rows = [...new Set([...afterMap.keys(), ...beforeMap.keys()])].map(id => {
       const old = beforeMap.get(id), current = afterMap.get(id), display = current || old;
       const renamed = !!(old && current && normalize(old.query) !== normalize(current.query));
       const isNew = !!before && (!old || renamed || ENGINES.every(e => !own(old, e)));
-      const row = {id, query:display.query, direction:display.direction || '', isNew, removed:!current};
+      const baselineOutside = Boolean(after.date >= '2026-11-01' && isNew && current && !pastIds.has(id) && !pastQueries.has(normalize(display.query)));
+      const row = {id, query:display.query, direction:display.direction || '', isNew, baselineOutside, removed:!current};
       for (const engine of ENGINES) {
-        const beforeObservation = observation(before,renamed ? null : old,engine), afterObservation = observation(after,current,engine);
+        const baseline = baselineOutside ? {[engine]:null} : null;
+        const beforeObservation = observation(before,baseline || (renamed ? null : old),engine), afterObservation = observation(after,current,engine);
         const previous = beforeObservation.value;
         const initial = startMap.get(id);
         const initialMatches = initial && normalize(initial.query) === normalize(display.query) && sameSettings(start,after,engine);
-        const startObservation = observation(start,initialMatches ? initial : null,engine);
+        const startObservation = observation(start,(start && baseline) || (initialMatches ? initial : null),engine);
         row[engine] = {start:startObservation.value, before:previous, after:afterObservation.value,
           observations:{start:startObservation,before:beforeObservation,after:afterObservation},
-          change:rankChange(previous, afterObservation.value, matches[engine], isNew)};
+          change:rankChange(previous, afterObservation.value, matches[engine], isNew && !baselineOutside)};
       }
       return row;
     });
     const stats = {};
     for (const engine of ENGINES) {
-      const comparableRows = rows.filter(r => !r.isNew && r[engine].before !== undefined && r[engine].after !== undefined);
+      const comparableRows = rows.filter(r => (!r.isNew || r.baselineOutside) && r[engine].before !== undefined && r[engine].after !== undefined);
       const currentRows = rows.filter(r => r[engine].after !== undefined);
       const comparable = matches[engine] && comparableRows.length > 0;
       const population = comparable ? comparableRows : currentRows;
@@ -186,7 +202,22 @@
         if (own(traffic,'previousVisits')) check(Number.isInteger(traffic.previousVisits) && traffic.previousVisits >= 0, `${label}: неверное сравнение трафика.`);
         for (const period of [traffic.period,traffic.comparisonPeriod].filter(Boolean)) check(validDate(period.from) && validDate(period.to) && period.from <= period.to, `${label}: неверный период трафика.`);
         for (const engine of Object.values(traffic.engines || {})) check(['current','previous'].every(key => Number.isInteger(engine[key]) && engine[key] >= 0), `${label}: неверный трафик поисковика.`);
-        for (const week of traffic.weekly || []) check(validDate(week.from) && validDate(week.to) && week.from <= week.to && ['visits','google','yandex','other'].every(key => Number.isInteger(week[key]) && week[key] >= 0), `${label}: неверная неделя трафика.`);
+        const isCount = value => Number.isSafeInteger(value) && value >= 0;
+        const forecastDays = traffic.forecast?.days || [];
+        if (traffic.forecast) {
+          check(Array.isArray(traffic.forecast.days) && forecastDays.length > 0 && traffic.forecast.method === 'weekday-median-4', `${label}: неверный прогноз трафика.`);
+          check(Array.isArray(forecastDays) && forecastDays.every((day,i) => validDate(day.date) && isCount(day.observed) && isCount(day.visits) && day.visits >= day.observed && (!i || day.date > forecastDays[i-1].date)), `${label}: неверные дни прогноза.`);
+        }
+        for (const week of traffic.weekly || []) {
+          check(validDate(week.from) && validDate(week.to) && week.from <= week.to && isCount(week.visits), `${label}: неверная неделя трафика.`);
+          const channels = ['google','yandex','other'];
+          if (channels.some(key => own(week,key))) check(channels.every(key => isCount(week[key])), `${label}: неверная разбивка трафика.`);
+          if (week.estimated) {
+            const days = Array.isArray(forecastDays) ? forecastDays.filter(day => day.date >= week.from && day.date <= week.to) : [];
+            check(isCount(week.observed) && days.length > 0 && week.visits === week.observed + days.reduce((sum,day) => sum + day.visits - day.observed,0) && (!traffic.period || traffic.period.to < week.from), `${label}: прогноз недели не совпадает с дневными данными или попал в фактическую сводку.`);
+          }
+        }
+        for (const download of traffic.downloads || []) check(typeof download.label === 'string' && !!safeHref(download.url), `${label}: небезопасная выгрузка трафика.`);
       }
       check(Array.isArray(report.works), `${label}: отсутствует список работ.`);
       check(new Set((report.works || []).map(w => w.id)).size === report.works?.length, `${label}: повторные работы.`);
@@ -220,5 +251,5 @@
     }
     return errors;
   }
-  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, normalize, rankChange, settingsContext, sameSettings, observation, rankingsView, filterRows, topShare, validateData};
+  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, snapshotDate, normalize, rankChange, settingsContext, sameSettings, observation, rankingsView, filterRows, topShare, validateData};
 });
