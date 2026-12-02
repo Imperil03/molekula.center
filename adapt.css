@@ -14,8 +14,29 @@
   :is(th,td) { padding:8px 10px; }
   thead th:first-child { width:7.4em; }
   td[data-label="Параметр"] { white-space:nowrap; }
-  .evidence-page-name>a { text-underline-offset:2px; }
+  .evidence-page-name>a { text-decoration:none; }
   .evidence-page-name>a>svg { display:inline-block;width:.85em;height:.85em;margin-left:.24em;vertical-align:-.05em; }
+}
+@media(max-width:600px) {
+  .detail-section .evidence-by-page {
+    display:block;
+    min-width:0;
+
+    thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+    :is(tbody,tr,th,td) { display:block;width:100%; }
+    tbody>tr+tr { padding:10px;border-bottom:1px solid var(--line); }
+    td { padding:0;border:0; }
+    td[data-label="Параметр"] { white-space:normal;font-weight:700; }
+    td+td { margin-top:8px; }
+    td+td::before {
+      content:attr(data-label);
+      display:block;
+      margin-bottom:2px;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:600;
+    }
+  }
 }
 .evidence-url-map{table-layout:fixed;min-width:0}
 .evidence-url-map th:first-child{width:22%}
