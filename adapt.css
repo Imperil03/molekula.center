@@ -397,6 +397,9 @@
 .rank-overview-table tbody tr + tr { border-top: 1px solid var(--results-rule); }
 .rank-overview-table tbody th { font-size: 14px; font-weight: 600; vertical-align: middle; }
 .rank-overview-engine { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.results-dashboard .engine-label { display: inline-block; color: var(--ink); font-weight: 700; letter-spacing: -.02em; }
+.results-dashboard .engine-label-yandex::first-letter { color: #a12b2b; }
+.results-dashboard .engine-label-google::first-letter { color: #194f9c; }
 .rank-overview-unavailable { color: var(--muted); font-size: 13px; }
 .rank-overview-top-10 { background: var(--results-tint); }
 .rank-overview-value { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; margin-bottom: 5px; }
@@ -425,10 +428,6 @@
 .results-dashboard .weekly-traffic .weekly-traffic-label.estimated { fill: #536d76; }
 .results-dashboard .traffic-projection b { color: #536d76; }
 .results-dashboard .queries-card {
-  --yandex-ink: #a12b2b;
-  --yandex-tint: #fbebe9;
-  --google-ink: #194f9c;
-  --google-tint: #e9f1ff;
   --rank-divider: var(--results-rule);
   --rank-history-bg: #f2f4f2;
   --rank-other-bg: #eef1ef;
@@ -482,9 +481,7 @@
 .results-dashboard .snapshot-positions tr:hover td.rank-engine-gap { padding: 0; border: 0; background: var(--page); }
 .results-dashboard .snapshot-positions .engine-google.engine-start { border-left: 1px solid var(--rank-divider); }
 .results-dashboard .snapshot-positions thead th { padding: 8px 6px; }
-.results-dashboard .snapshot-positions th.engine-title { padding: 8px 6px; font-size: 16px; }
-.results-dashboard .snapshot-positions th.engine-title.engine-yandex { color: var(--yandex-ink); background: var(--yandex-tint); }
-.results-dashboard .snapshot-positions th.engine-title.engine-google { color: var(--google-ink); background: var(--google-tint); }
+.results-dashboard .positions-table.snapshot-positions th.engine-title { padding: 8px 6px; font-size: 16px; background: #f0f3f0; }
 .results-dashboard .snapshot-positions th.query-heading { background: #f0f3f0; }
 .results-dashboard .snapshot-positions th time { margin-top: 0; }
 .results-dashboard .rank-header-share { flex-direction: row; justify-content: center; gap: 4px; }
@@ -548,15 +545,9 @@
     font-size: 14px;
     font-weight: 600;
   }
-  .results-dashboard .queries-card .mobile-engine button[data-engine=yandex][aria-pressed=true] {
-    border-color: var(--yandex-ink);
-    background: var(--yandex-tint);
-    color: var(--yandex-ink);
-  }
-  .results-dashboard .queries-card .mobile-engine button[data-engine=google][aria-pressed=true] {
-    border-color: var(--google-ink);
-    background: var(--google-tint);
-    color: var(--google-ink);
+  .results-dashboard .queries-card .mobile-engine button[data-engine][aria-pressed=true] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
   .results-dashboard #positions-wrap[data-engine="yandex"] .engine-google,
   .results-dashboard #positions-wrap[data-engine="google"] .engine-yandex,
