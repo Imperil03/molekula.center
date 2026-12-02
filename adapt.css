@@ -9,14 +9,11 @@
 .actual-result>:not(.detail-resource)+.detail-resource{margin-top:28px}
 .detail-section .evidence-by-page {
   table-layout:fixed;
-  min-width:560px;
   line-height:1.45;
 
   :is(th,td) { padding:8px 10px; }
-  thead th:first-child { width:23%; }
-  thead th:nth-child(2) { width:7.4em; }
+  thead th:first-child { width:7.4em; }
   td[data-label="Параметр"] { white-space:nowrap; }
-  .evidence-page-name { background:transparent; }
   .evidence-page-name>a { text-underline-offset:2px; }
   .evidence-page-name>a>svg { display:inline-block;width:.85em;height:.85em;margin-left:.24em;vertical-align:-.05em; }
 }

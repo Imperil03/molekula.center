@@ -273,14 +273,14 @@
     const cells = item.columns.slice(byPage ? 1 : 0);
     const bodies = rowGroups.map(rows => {
       const pageHeader = byPage
-        ? `<th class="evidence-page-name" scope="rowgroup" role="rowheader" rowspan="${rows.length}">${cellHTML(rows[0][0],0)}</th>`
+        ? `<tr role="row"><th class="evidence-page-name" scope="rowgroup" role="rowheader" colspan="${cells.length}">${cellHTML(rows[0][0],0)}</th></tr>`
         : '';
-      return `<tbody role="rowgroup">${rows.map((row,rowIndex) => `<tr role="row">${rowIndex === 0 ? pageHeader : ''}${cells.map((column,columnIndex) => {
+      return `<tbody role="rowgroup">${pageHeader}${rows.map(row => `<tr role="row">${cells.map((column,columnIndex) => {
         const i = byPage ? columnIndex + 1 : columnIndex;
         return `<td data-label="${esc(column)}" role="cell">${cellHTML(row[i],i)}</td>`;
       }).join('')}</tr>`).join('')}</tbody>`;
     }).join('');
-    return `<div class="table-scroll" role="region" aria-label="${esc(item.label)}"${isUrlMap ? '' : ' tabindex="0"'}><table class="evidence-table${isUrlMap ? ' evidence-url-map' : ''}${byPage ? ' evidence-by-page' : ''}" role="table"><thead role="rowgroup"><tr role="row">${item.columns.map(c => `<th scope="col" role="columnheader">${content(c)}</th>`).join('')}</tr></thead>${bodies}</table></div>`;
+    return `<div class="table-scroll" role="region" aria-label="${esc(item.label)}"${isUrlMap ? '' : ' tabindex="0"'}><table class="evidence-table${isUrlMap ? ' evidence-url-map' : ''}${byPage ? ' evidence-by-page' : ''}" role="table"><thead role="rowgroup"><tr role="row">${cells.map(c => `<th scope="col" role="columnheader">${content(c)}</th>`).join('')}</tr></thead>${bodies}</table></div>`;
   }
   function evidenceHTML(item) {
     if (item.type === 'link') return `<p class="detail-resource">${linkHTML(item)}</p>`;
