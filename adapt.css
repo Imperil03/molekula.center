@@ -12,7 +12,7 @@
   line-height:1.45;
 
   :is(th,td) { padding:8px 10px; }
-  thead th:first-child { width:7.4em; }
+  thead th:first-child:nth-last-child(3) { width:7.4em; }
   td[data-label="Параметр"] { white-space:nowrap; }
   .evidence-page-name>a { text-decoration:none; }
   .evidence-page-name>a>svg { display:inline-block;width:.85em;height:.85em;margin-left:.24em;vertical-align:-.05em; }
@@ -28,7 +28,7 @@
     td { padding:0;border:0; }
     td[data-label="Параметр"] { white-space:normal;font-weight:700; }
     td+td { margin-top:8px; }
-    td+td::before {
+    :is(td+td,td:first-child:nth-last-child(2))::before {
       content:attr(data-label);
       display:block;
       margin-bottom:2px;
