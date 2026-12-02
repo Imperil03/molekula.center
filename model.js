@@ -233,7 +233,10 @@
           if (own(section,'table')) {
             const table = section.table;
             const validColumns = Array.isArray(table?.columns) && table.columns.length > 0 && table.columns.every(column => typeof column === 'string' && column.trim());
-            const validRows = Array.isArray(table?.rows) && table.rows.every(row => Array.isArray(row) && row.length === table.columns?.length && row.every(cell => typeof cell === 'string' || (typeof cell === 'number' && Number.isFinite(cell))));
+            const validCell = cell => typeof cell === 'string' || Number.isFinite(cell) ||
+              (cell && typeof cell === 'object' && !Array.isArray(cell) &&
+                typeof cell.label === 'string' && cell.label.trim() && safeHref(cell.url)?.startsWith('https://'));
+            const validRows = Array.isArray(table?.rows) && table.rows.every(row => Array.isArray(row) && row.length === table.columns?.length && row.every(validCell));
             check(!!table && typeof table === 'object' && !Array.isArray(table) && validColumns && validRows, `${label}: неверная таблица раздела.`);
             if (table && own(table,'label')) check(typeof table.label === 'string', `${label}: неверная подпись таблицы.`);
           }
