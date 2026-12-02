@@ -7,6 +7,8 @@
 .detail-resource>a{display:inline-flex;align-items:center;gap:7px;max-width:100%;overflow-wrap:anywhere}
 .detail-resource>a>svg{width:18px;height:18px;flex:0 0 18px}
 .actual-result>:not(.detail-resource)+.detail-resource{margin-top:28px}
+.detail-section .evidence-table:has(td:nth-child(2)[data-label="Параметр"]){min-width:600px}
+.detail-section .evidence-table:has(td:nth-child(2)[data-label="Параметр"]) :is(th,td):nth-child(2){white-space:nowrap}
 .evidence-url-map{table-layout:fixed;min-width:0}
 .evidence-url-map th:first-child{width:22%}
 @media(max-width:600px){
