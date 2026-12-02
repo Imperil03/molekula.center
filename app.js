@@ -253,13 +253,34 @@
   }
   function tableHTML(item, inline = false) {
     const isUrlMap = item.rows.length > 0 && item.rows.every(row => row.length === 3 && [row[1],row[2]].every(value => typeof value === 'string' && value.startsWith('/')));
+    const byPage = inline && item.groupByPage;
     const content = inline ? strongHTML : esc;
     const cellHTML = (value,i) => {
       if (inline && value && typeof value === 'object') return linkHTML(value);
       const text = content(value);
       return isUrlMap && i > 0 ? text.replaceAll('/','/<wbr>').replaceAll('-','-<wbr>') : text;
     };
-    return `<div class="table-scroll" role="region" aria-label="${esc(item.label)}"${isUrlMap ? '' : ' tabindex="0"'}><table class="evidence-table${isUrlMap ? ' evidence-url-map' : ''}" role="table"><thead role="rowgroup"><tr role="row">${item.columns.map(c => `<th scope="col" role="columnheader">${content(c)}</th>`).join('')}</tr></thead><tbody role="rowgroup">${item.rows.map(row => `<tr role="row">${item.columns.map((column,i) => `<td data-label="${esc(column)}" role="cell">${cellHTML(row[i],i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    let rowGroups = [item.rows];
+    if (byPage) {
+      const groups = new Map();
+      for (const row of item.rows) {
+        const url = M.safeHref(row[0].url);
+        if (!groups.has(url)) groups.set(url,[]);
+        groups.get(url).push(row);
+      }
+      rowGroups = [...groups.values()];
+    }
+    const cells = item.columns.slice(byPage ? 1 : 0);
+    const bodies = rowGroups.map(rows => {
+      const pageHeader = byPage
+        ? `<th class="evidence-page-name" scope="rowgroup" role="rowheader" rowspan="${rows.length}">${cellHTML(rows[0][0],0)}</th>`
+        : '';
+      return `<tbody role="rowgroup">${rows.map((row,rowIndex) => `<tr role="row">${rowIndex === 0 ? pageHeader : ''}${cells.map((column,columnIndex) => {
+        const i = byPage ? columnIndex + 1 : columnIndex;
+        return `<td data-label="${esc(column)}" role="cell">${cellHTML(row[i],i)}</td>`;
+      }).join('')}</tr>`).join('')}</tbody>`;
+    }).join('');
+    return `<div class="table-scroll" role="region" aria-label="${esc(item.label)}"${isUrlMap ? '' : ' tabindex="0"'}><table class="evidence-table${isUrlMap ? ' evidence-url-map' : ''}${byPage ? ' evidence-by-page' : ''}" role="table"><thead role="rowgroup"><tr role="row">${item.columns.map(c => `<th scope="col" role="columnheader">${content(c)}</th>`).join('')}</tr></thead>${bodies}</table></div>`;
   }
   function evidenceHTML(item) {
     if (item.type === 'link') return `<p class="detail-resource">${linkHTML(item)}</p>`;

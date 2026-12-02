@@ -239,6 +239,10 @@
             const validRows = Array.isArray(table?.rows) && table.rows.every(row => Array.isArray(row) && row.length === table.columns?.length && row.every(validCell));
             check(!!table && typeof table === 'object' && !Array.isArray(table) && validColumns && validRows, `${label}: неверная таблица раздела.`);
             if (table && own(table,'label')) check(typeof table.label === 'string', `${label}: неверная подпись таблицы.`);
+            if (table && own(table,'groupByPage')) {
+              const linksInFirstColumn = validColumns && validRows && table.rows.every(row => typeof row[0] === 'object');
+              check(typeof table.groupByPage === 'boolean' && (!table.groupByPage || linksInFirstColumn), `${label}: у каждой строки группы должна быть ссылка на страницу.`);
+            }
           }
           for (const link of section.links || []) check(!!safeHref(link.url), `${label}: небезопасная ссылка.`);
         }

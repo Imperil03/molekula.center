@@ -7,16 +7,18 @@
 .detail-resource>a{display:inline-flex;align-items:center;gap:7px;max-width:100%;overflow-wrap:anywhere}
 .detail-resource>a>svg{width:18px;height:18px;flex:0 0 18px}
 .actual-result>:not(.detail-resource)+.detail-resource{margin-top:28px}
-.detail-section .evidence-table:has(td[data-label="Страница"]>a) {
+.detail-section .evidence-by-page {
   table-layout:fixed;
   min-width:560px;
   line-height:1.45;
 
   :is(th,td) { padding:8px 10px; }
-  :is(th,td):first-child { width:23%; }
-  :is(th,td):nth-child(2) { width:7.4em;white-space:nowrap; }
-  td:first-child>a { font-weight:600;text-underline-offset:2px; }
-  td:first-child>a>svg { display:inline-block;width:.85em;height:.85em;margin-left:.24em;vertical-align:-.05em; }
+  thead th:first-child { width:23%; }
+  thead th:nth-child(2) { width:7.4em; }
+  td[data-label="Параметр"] { white-space:nowrap; }
+  .evidence-page-name { background:transparent; }
+  .evidence-page-name>a { text-underline-offset:2px; }
+  .evidence-page-name>a>svg { display:inline-block;width:.85em;height:.85em;margin-left:.24em;vertical-align:-.05em; }
 }
 .evidence-url-map{table-layout:fixed;min-width:0}
 .evidence-url-map th:first-child{width:22%}
