@@ -330,3 +330,225 @@
   .monthly-results .rank-summary-change{padding-inline:5px;font-size:11px}
   .monthly-results .kpi-arrow{width:12px;height:12px}
 }
+
+/* Results from December 2026 onward. */
+.results-dashboard {
+  --results-rule: #dfe5ed;
+  --results-tint: #f1f8f6;
+  --results-track: #dbe8e5;
+  --results-fill: #137a70;
+  --results-inset: clamp(18px, 2.2vw, 32px);
+  --results-gap: clamp(24px, 2.2vw, 32px);
+}
+.results-dashboard .results-heading { padding: 28px 0 20px; }
+.results-dashboard .results-heading h2 { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.2; }
+.results-dashboard .results-heading .results-intro { width: min(100%, 72ch); margin-top: 12px; }
+.results-dashboard .rank-overview,
+.results-dashboard .traffic-overview,
+.results-dashboard .queries-card {
+  padding: var(--results-inset);
+  border: 1px solid var(--results-rule);
+  box-shadow: none;
+}
+.results-dashboard .traffic-overview,
+.results-dashboard .queries-card { margin-top: var(--results-gap); }
+.results-dashboard .rank-overview { padding-block: clamp(14px, 1.5vw, 22px); }
+.rank-overview-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rank-overview-header h3,
+.results-dashboard .queries-card h3 { font-size: clamp(20px, 2vw, 24px); line-height: 1.3; }
+.rank-overview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.rank-overview-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.rank-overview-dates time { white-space: nowrap; }
+.rank-overview-dates svg { width: 14px; height: 14px; }
+.results-jump {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--results-rule);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.results-jump:hover, #reset-query-filters:hover { background: var(--accent-soft); }
+.results-jump svg { width: 14px; height: 14px; }
+.rank-overview-table { width: 100%; margin-top: 12px; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.rank-overview-table :is(th, td) { padding: 8px clamp(10px, 1.8vw, 24px); }
+.rank-overview-table thead th { vertical-align: top; }
+.rank-overview-table thead th:first-child { width: 124px; }
+.rank-overview-table thead th:not(:first-child) { border-bottom: 1px solid var(--results-rule); }
+.rank-overview-table :is(th, td) + :is(th, td) { border-left: 1px solid var(--results-rule); }
+.rank-overview-table tbody tr + tr { border-top: 1px solid var(--results-rule); }
+.rank-overview-table tbody th { font-size: 14px; font-weight: 600; vertical-align: middle; }
+.rank-overview-engine { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.rank-overview-table .rank-overview-dates { margin-top: 4px; }
+.rank-overview-total { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.rank-overview-top-10 { background: var(--results-tint); }
+.rank-overview-value { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; margin-bottom: 5px; }
+.rank-overview-value strong { font-size: clamp(25px, 3vw, 36px); line-height: 1.1; letter-spacing: -.03em; }
+.rank-overview-top-3 strong { font-size: clamp(21px, 2.4vw, 30px); }
+.rank-overview-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.rank-overview-detail > span { white-space: nowrap; }
+.rank-overview-percent { color: #215d57; font-weight: 600; }
+.rank-overview-track { max-width: 400px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--results-track); }
+.rank-overview-track > span { display: block; height: 100%; border-radius: inherit; background: var(--results-fill); }
+.rank-overview-top-3 .rank-overview-track > span { background: #49827c; }
+
+.results-dashboard .traffic-overview .traffic-summary { padding-bottom: 12px; }
+.results-dashboard .traffic-overview .traffic-summary-count { margin-top: 6px; }
+.results-dashboard .weekly-traffic .traffic-chart { margin-top: 12px; }
+.results-dashboard .queries-card .section-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+#positions-title { scroll-margin-top: 20px; }
+.results-dashboard .queries-card .table-filters {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 10px 12px;
+  margin: 18px 0 12px;
+}
+.results-dashboard .queries-card .table-filters:has(.cohort),
+.results-dashboard .queries-card .table-filters:has(.trend) {
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+}
+.results-dashboard .queries-card .table-filters:has(.cohort):has(.trend) {
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+}
+.results-dashboard .table-filters .filter-field { gap: 4px; }
+.results-dashboard .table-filters label { font-size: 13px; line-height: 1.4; }
+.results-dashboard .table-filters :is(input, select) { min-height: 44px; padding-block: 8px; font-size: 14px; }
+.results-dashboard .table-filters select { padding-right: 28px; }
+.results-dashboard .table-filters .select-wrap > svg { inset: 50% 10px auto auto; width: 14px; height: 14px; transform: translateY(-50%) rotate(90deg); }
+.query-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; margin-bottom: 12px; }
+.query-tools .rank-legend { gap: 4px 14px; margin: 0; color: var(--muted); font-size: 12px; }
+.query-tools .rank-key { width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 3px; }
+#reset-query-filters {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.results-dashboard .snapshot-positions { min-width: 0; }
+.results-dashboard .snapshot-positions .query-col { width: 32%; }
+.results-dashboard .snapshot-positions .rank-col { width: calc(68% / var(--rank-columns)); }
+.results-dashboard .snapshot-positions thead th { padding: 10px 6px; }
+.results-dashboard .snapshot-positions th.engine-title { padding: 8px 6px; font-size: 16px; }
+.results-dashboard .snapshot-positions th time { margin-top: 0; }
+.results-dashboard .rank-header-share { flex-direction: row; justify-content: center; gap: 4px; }
+.results-dashboard .snapshot-positions :is(.query-heading, .query-name) { padding-inline: 16px; }
+.results-dashboard .snapshot-positions .query-name { padding-block: 12px; font-size: 14px; line-height: 1.45; }
+.results-dashboard .snapshot-positions td { padding: 8px 6px; }
+.results-dashboard .snapshot-positions .current .rank-value { min-height: 26px; border-radius: 5px; line-height: 1.2; }
+.results-dashboard .snapshot-positions .current .rank-top3 { background: var(--rank-top3-bg); }
+.results-dashboard .snapshot-positions .current .rank-top10 { background: #dbeee9; }
+.results-dashboard .snapshot-positions .current .rank-top30 { background: var(--rank-top30-bg); }
+.results-dashboard .table-footer { padding-top: 16px; gap: 12px; }
+.results-dashboard .table-footer .button-secondary { min-height: 44px; padding: 6px 16px; font-size: 14px; }
+
+@media (max-width: 1000px) {
+  .results-dashboard .queries-card .table-filters:has(.cohort):has(.trend),
+  .results-dashboard .queries-card .table-filters:has(.cohort),
+  .results-dashboard .queries-card .table-filters:has(.trend) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .results-dashboard .queries-card .table-filters:has(.trend) .search { grid-column: auto; }
+  .results-dashboard .rank-date-full { display: none; }
+  .results-dashboard .rank-date-short { display: inline; }
+}
+@media (min-width: 601px) {
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) { padding-top: 28px; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-header { padding-block: 20px; gap: 12px 32px; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-nav { margin-top: 20px; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .tabs button { min-height: 48px; padding-block: 10px; }
+}
+@media screen and (max-width: 900px) {
+  .results-dashboard .mobile-engine { display: flex; gap: 8px; margin: 0 0 10px; }
+  .results-dashboard .mobile-engine button {
+    flex: 1;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--results-rule);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .results-dashboard .queries-card .mobile-engine button[aria-pressed="true"] { border-color: #c7c2ee; background: var(--accent-soft); color: var(--accent); }
+  .results-dashboard #positions-wrap[data-engine="yandex"] .engine-google,
+  .results-dashboard #positions-wrap[data-engine="google"] .engine-yandex,
+  .results-dashboard .snapshot-positions th.engine-title { display: none; }
+  .results-dashboard #positions-wrap[data-engine="yandex"] .snapshot-positions { --visible-rank-columns: var(--yandex-columns); }
+  .results-dashboard #positions-wrap[data-engine="google"] .snapshot-positions { --visible-rank-columns: var(--google-columns); }
+  .results-dashboard .snapshot-positions .query-col { width: 42%; }
+  .results-dashboard .snapshot-positions .rank-col { width: calc(58% / var(--visible-rank-columns)); }
+  .results-dashboard .snapshot-positions .engine-google.engine-start { border-left-width: 1px; }
+}
+@media (max-width: 600px) {
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) { padding: 16px 14px 0; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-header { padding: 16px; gap: 12px; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-heading h1 { font-size: 23px; line-height: 1.25; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .month-picker select { min-height: 44px; padding-block: 8px; font-size: 14px; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .month-picker svg { top: 12px; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-nav { margin-top: 12px; }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .tabs button { min-height: 44px; padding-block: 8px; }
+  .results-dashboard { --results-inset: 14px; }
+  .results-dashboard .results-heading { padding-block: 20px 16px; }
+  .results-dashboard .results-heading h2 { text-wrap: pretty; }
+  .rank-overview-meta { gap: 4px 10px; font-size: 12px; }
+  .rank-overview-table { margin-top: 12px; }
+  .rank-overview-table thead th:first-child { width: 62px; }
+  .rank-overview-table :is(th, td) { padding: 8px; }
+  .rank-overview-table tbody th { font-size: 12px; }
+  .rank-overview-engine { font-size: 15px; }
+  .rank-overview-detail { gap: 1px 7px; font-size: 12px; }
+  .rank-overview-value .rank-summary-change { padding-inline: 4px; font-size: 11px; }
+  .results-jump { padding-inline: 8px; font-size: 12px; }
+  .results-dashboard .queries-card .table-filters :is(.search, .cohort) { grid-column: 1 / -1; }
+  .results-dashboard .queries-card .table-filters:has(.trend) .search { grid-column: 1 / -1; }
+  .results-dashboard .table-filters :is(input, select) { font-size: 16px; }
+  .results-dashboard .table-filters select { padding-left: 10px; }
+  .results-dashboard .snapshot-positions :is(.query-heading, .query-name) { padding-inline: 8px; font-size: 13px; }
+  .results-dashboard .snapshot-positions :is(td, thead th) { padding-inline: 4px; }
+  .results-dashboard .rank-header-share { flex-wrap: wrap; gap: 1px 4px; }
+  .results-dashboard .snapshot-positions .rank-movement .delta { font-size: 11px; line-height: 1.25; }
+  .results-dashboard .table-footer { flex-direction: row; align-items: center; flex-wrap: wrap; font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .rank-overview-header h3 { font-size: 18px; }
+  .rank-overview-dates svg { width: 12px; height: 12px; }
+  .rank-overview-table thead th:first-child { width: 54px; }
+  .results-dashboard .snapshot-positions .query-col { width: 39%; }
+  .results-dashboard .snapshot-positions .rank-col { width: calc(61% / var(--visible-rank-columns)); }
+}
+@media print {
+  .results-jump, #reset-query-filters { display: none !important; }
+}
