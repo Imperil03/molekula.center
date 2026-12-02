@@ -74,30 +74,11 @@
     return `<div class="engine-kpi-grid">${M.ENGINES.map(engine => `<section class="engine-kpi-card surface engine-${engine}" aria-labelledby="kpi-heading-${engine}"><h3 class="searcher-name" id="kpi-heading-${engine}">${engine === 'yandex' ? 'Яндекс' : 'Google'}</h3><div class="engine-kpi-metrics">${[10,3].map(top => kpiHTML(engine,top,compact)).join('')}</div></section>`).join('')}</div>`;
   }
   function rankOverviewHTML() {
-    const engines = M.ENGINES.map(engine => {
-      const stats = view.stats[engine];
-      return {
-        name:engine === 'yandex' ? 'Яндекс' : 'Google',
-        before:stats.comparable ? M.snapshotDate(view.before,engine) : null,
-        after:stats.total ? M.snapshotDate(view.after,engine) : null,
-        stats
-      };
-    });
-    const first = engines[0];
-    const sharedDates = first.after && engines.every(engine => engine.before === first.before && engine.after === first.after);
-    const sharedTotal = first.stats.total > 0 && engines.every(engine => engine.stats.total === first.stats.total);
-    const plurals = new Intl.PluralRules('ru');
-    const totalLabel = total => `${number(total)} ${{one:'запрос',few:'запроса'}[plurals.select(total)] || 'запросов'}`;
-    const datesHTML = ({before,after}) => [before,after].filter(Boolean)
-      .map(date => `<time datetime="${date}">${dateLabel(date)}</time>`).join(icon('arrow'));
-    const headings = engines.map(engine => `<th scope="col">
-      <span class="rank-overview-engine">${engine.name}</span>
-      ${!sharedDates && engine.after ? `<span class="rank-overview-dates">${datesHTML(engine)}</span>` : ''}
-      ${!sharedTotal && engine.stats.total ? `<span class="rank-overview-total">${totalLabel(engine.stats.total)}</span>` : ''}
-    </th>`).join('');
+    const headings = M.ENGINES.map(engine => `<th scope="col" class="rank-overview-engine">${engine === 'yandex' ? 'Яндекс' : 'Google'}</th>`).join('');
     const rows = [10,3].map(top => {
-      const cells = engines.map(({stats}) => {
-        if (!stats.total) return '<td><span class="rank-overview-total">Нет данных</span></td>';
+      const cells = M.ENGINES.map(engine => {
+        const stats = view.stats[engine];
+        if (!stats.total) return '<td><span class="rank-overview-unavailable">Нет данных</span></td>';
         const {before,after} = stats['top' + top];
         const share = after / stats.total * 100;
         const change = before === null ? 0 : after - before;
@@ -112,13 +93,7 @@
     }).join('');
     return `<section class="rank-overview surface" aria-labelledby="rank-overview-title">
       <div class="rank-overview-header">
-        <div>
-          <h3 id="rank-overview-title">Запросы в топе</h3>
-          <div class="rank-overview-meta">
-            ${sharedTotal ? `<span>${totalLabel(first.stats.total)} в выборке</span>` : ''}
-            ${sharedDates ? `<span class="rank-overview-dates">${datesHTML(first)}</span>` : ''}
-          </div>
-        </div>
+        <h3 id="rank-overview-title">Запросы в топе</h3>
         <button type="button" class="results-jump" id="jump-to-positions">К позициям ${icon('down')}</button>
       </div>
       <table class="rank-overview-table" aria-labelledby="rank-overview-title">
@@ -262,7 +237,14 @@
       const metric = archive ? '' : `<span class="rank-header-share"><span class="rank-header-range" aria-hidden="true">1–10</span><span id="${shareId}" class="rank-header-percent" aria-label="${topShareLabel(share)}" title="${topShareLabel(share)}">${topShareText(share)}</span></span>`;
       return `<th id="rank-${engine}-${column.key}" scope="col" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}" aria-label="${dateLabel(column.date)}"${archive ? '' : ` aria-describedby="${shareId}"`}><time datetime="${column.date}" aria-label="${dateLabel(column.date)}"><span class="rank-date-full">${dateLabel(column.date)}</span><span class="rank-date-short" aria-hidden="true">${dateLabel(column.date).slice(0,5)}</span></time>${metric}</th>`;
     }).join('');
-    const columns = M.ENGINES.map(engine => positionColumns[engine].map(() => `<col class="rank-col engine-${engine}">`).join('')).join('');
+    const rankColumns = engine => positionColumns[engine].map(() => `<col class="rank-col engine-${engine}">`).join('');
+    const columns = dashboard
+      ? `<colgroup><col class="query-col"></colgroup>
+         ${M.ENGINES.map(engine => `<colgroup class="engine-${engine}">${rankColumns(engine)}</colgroup>`)
+           .join('<colgroup class="rank-engine-gap"><col></colgroup>')}`
+      : `<colgroup><col class="query-col">${M.ENGINES.map(rankColumns).join('')}</colgroup>`;
+    const engineTitles = M.ENGINES.map(engine => `<th id="engine-${engine}" colspan="${counts[engine]}" scope="colgroup" class="engine-${engine} engine-title engine-start">${engine === 'yandex' ? 'Яндекс' : 'Google'}</th>`)
+      .join(dashboard ? '<td class="rank-engine-gap" rowspan="2" aria-hidden="true"></td>' : '');
     const cohorts = report.rankings?.cohorts || [], downloads = report.rankings?.downloads || [];
     const trends = [['all','Все изменения'],['up','Рост'],['down','Снижение'],['same','Без изменений']];
     if (state.month < '2026-11') trends.push(['new','Новые запросы']);
@@ -284,8 +266,8 @@
       <div class="table-scroll" id="positions-wrap" data-engine="${state.engine}" role="region" tabindex="0" aria-label="Позиции запросов">
         <table class="positions-table snapshot-positions" style="--rank-columns:${counts.yandex + counts.google};--yandex-columns:${counts.yandex};--google-columns:${counts.google}">
           <caption class="sr-only">Позиции запросов за ${esc(M.monthLabel(state.month).toLowerCase())}</caption>
-          <colgroup><col class="query-col">${columns}</colgroup>
-          <thead><tr><th id="query-heading" rowspan="2" scope="col" class="query-heading">Запрос</th><th id="engine-yandex" colspan="${counts.yandex}" scope="colgroup" class="engine-yandex engine-title engine-start">Яндекс</th><th id="engine-google" colspan="${counts.google}" scope="colgroup" class="engine-google engine-title engine-start">Google</th></tr><tr>${M.ENGINES.map(heading).join('')}</tr></thead>
+          ${columns}
+          <thead><tr><th id="query-heading" rowspan="2" scope="col" class="query-heading">Запрос</th>${engineTitles}</tr><tr>${M.ENGINES.map(heading).join('')}</tr></thead>
           <tbody id="query-rows"></tbody>
         </table>
       </div>
@@ -297,6 +279,7 @@
     if (!$('query-rows')) return;
     const archive = report.archive, allRows = archive ? archive.rows : view.rows;
     const filtered = M.filterRows(allRows,state.filters,report.rankings?.cohorts), visible = filtered.slice(0,state.limit);
+    const gap = $('query-filters') ? '<td class="rank-engine-gap" aria-hidden="true"></td>' : '';
     for (const engine of M.ENGINES) for (const column of positionColumns[engine]) {
       const element = $(`rank-share-${engine}-${column.key}`);
       if (!element) continue;
@@ -309,7 +292,7 @@
       const value = row[engine][column.key], change = !archive && !row.baselineOutside && column.role === 'after' && row[engine].change;
       const movement = change && (['up','down','appeared','lost'].includes(change.kind) || (change.kind === 'new' && state.month < '2026-11')) ? `<span class="rank-movement">${deltaHTML(change)}</span>` : '';
       return `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-${column.key}" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}">${rankCell(value,!!archive,row[engine].observations?.[column.role])}${movement}</td>`;
-    }).join('')).join('')}</tr>`).join('');
+    }).join('')).join(gap)}</tr>`).join('');
     $('positions-wrap').hidden = filtered.length === 0; $('query-empty').hidden = filtered.length !== 0;
     $('query-count').textContent = `Показано: ${visible.length} из ${filtered.length}${filtered.length === allRows.length ? '' : ` · всего ${allRows.length} запросов`}`; $('show-more').hidden = state.limit >= filtered.length;
     const reset = $('reset-query-filters');
