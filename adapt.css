@@ -333,7 +333,7 @@
 
 /* Shared report theme from December 2026 onward. */
 :root:has(.results-dashboard) {
-  --page: #f3f5f1;
+  --page: #f4f4f4;
   --ink: #1f3330;
   --muted: #4b605a;
   --accent: #1c6357;
