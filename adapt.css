@@ -331,8 +331,8 @@
   .monthly-results .kpi-arrow{width:12px;height:12px}
 }
 
-/* Results from December 2026 onward. */
-:root:has(#panel-results:not([hidden]) .results-dashboard) {
+/* Shared report theme from December 2026 onward. */
+:root:has(.results-dashboard) {
   --page: #f3f5f1;
   --ink: #1f3330;
   --muted: #4b605a;
@@ -343,21 +343,53 @@
   --negative: #983f37;
   --negative-soft: #faeeeb;
   --line: #dfe7e1;
+  --report-rule: #d9e4dd;
 }
-.report-shell:has(#panel-results:not([hidden]) .results-dashboard) { max-width: 1280px; }
-.report-shell:has(#panel-results:not([hidden]) .results-dashboard) .tabs button:hover { background: var(--accent-soft); }
-:root:has(#panel-results:not([hidden]) .results-dashboard) :focus-visible { outline-color: var(--accent); }
-:root:has(#panel-results:not([hidden]) .results-dashboard) ::selection { background: var(--accent-soft); }
+.report-shell:has(.results-dashboard) { max-width: 1280px; }
+.report-shell:has(.results-dashboard) .report-nav { border-color: var(--line); }
+.report-shell:has(.results-dashboard) .tabs button:hover { background: var(--accent-soft); }
+:root:has(.results-dashboard) :focus-visible { outline-color: var(--accent); }
+:root:has(.results-dashboard) ::selection { background: var(--accent-soft); }
+.report-shell:has(.results-dashboard) :is(.results-heading, .works-heading) { padding: 28px 0 20px; }
+.report-shell:has(.results-dashboard) :is(.results-heading, .works-heading) h2 {
+  font-size: clamp(24px, 2.5vw, 34px);
+  line-height: 1.2;
+}
+.report-shell:has(.results-dashboard) #panel-works > .surface {
+  border: 1px solid var(--report-rule);
+  box-shadow: none;
+}
+.report-shell:has(.results-dashboard) .works-table th {
+  padding: 14px 20px;
+  background: #f0f3f0;
+  color: var(--ink);
+}
+.report-shell:has(.results-dashboard) .works-table th:first-child { border-start-start-radius: calc(var(--radius) - 1px); }
+.report-shell:has(.results-dashboard) .works-table th:last-child {
+  width: 160px;
+  border-start-end-radius: calc(var(--radius) - 1px);
+}
+.report-shell:has(.results-dashboard) .works-table td { font-size: 14px; line-height: 1.6; }
+.report-shell:has(.results-dashboard) .work-name { margin-bottom: 0; line-height: 1.45; }
+.report-shell:has(.results-dashboard) .work-open {
+  min-height: 44px;
+  padding: 6px 10px;
+  gap: 6px;
+  border: 1px solid var(--report-rule);
+  border-radius: 8px;
+}
+.report-shell:has(.results-dashboard) .work-open svg { width: 14px; height: 14px; }
+.report-shell:has(.results-dashboard) .work-open:hover { background: var(--accent-soft); text-decoration: none; }
+:root:has(.results-dashboard) .detail-dialog::backdrop { background: rgb(31 51 48 / 28%); }
+:root:has(.results-dashboard) .detail-note { color: var(--accent); }
 .results-dashboard {
-  --results-rule: #d9e4dd;
+  --results-rule: var(--report-rule);
   --results-tint: #f1f8f6;
   --results-track: #dbe8e5;
   --results-fill: var(--accent);
   --results-inset: clamp(20px, 2.5vw, 32px);
   --results-gap: clamp(28px, 3vw, 40px);
 }
-.results-dashboard .results-heading { padding: 28px 0 20px; }
-.results-dashboard .results-heading h2 { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.2; }
 .results-dashboard .results-heading .results-intro { width: min(100%, 72ch); margin-top: 12px; }
 .results-dashboard .rank-overview,
 .results-dashboard .traffic-overview,
@@ -456,7 +488,7 @@
 .results-dashboard .table-filters .filter-field { gap: 4px; }
 .results-dashboard .table-filters label { font-size: 13px; line-height: 1.4; }
 .results-dashboard .table-filters :is(input, select) { min-height: 44px; padding-block: 8px; font-size: 14px; }
-:root:has(#panel-results:not([hidden]) .results-dashboard) :is(input, select, .button-secondary) { border-color: #a7bcb1; }
+:root:has(.results-dashboard) :is(input, select, .button-secondary) { border-color: #a7bcb1; }
 .results-dashboard .table-filters select { padding-right: 28px; }
 .results-dashboard .table-filters .select-wrap > svg { inset: 50% 10px auto auto; width: 14px; height: 14px; transform: translateY(-50%) rotate(90deg); }
 .query-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; margin-bottom: 12px; }
@@ -527,11 +559,23 @@
   .results-dashboard .rank-movement:has(svg) { inset: calc(50% - 21px) 2px auto auto; }
   .results-dashboard .rank-movement svg { width: 8px; height: 8px; }
 }
+@media screen and (min-width: 1101px) {
+  .report-shell:has(.results-dashboard) .works-table td { padding: 20px; }
+}
+@media screen and (max-width: 1100px) {
+  .report-shell:has(.results-dashboard) .works-table tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 22px clamp(14px, 3vw, 32px);
+  }
+  .report-shell:has(.results-dashboard) .works-table td { max-width: 72ch; }
+  .report-shell:has(.results-dashboard) .works-table td[data-label]::before { margin-bottom: 4px; }
+}
 @media (min-width: 601px) {
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) { padding-top: 28px; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-header { padding-block: 20px; gap: 12px 32px; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-nav { margin-top: 20px; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .tabs button { min-height: 48px; padding-block: 10px; }
+  .report-shell:has(.results-dashboard) { padding-top: 28px; }
+  .report-shell:has(.results-dashboard) .report-header { padding-block: 20px; gap: 12px 32px; }
+  .report-shell:has(.results-dashboard) .report-nav { margin-top: 20px; }
+  .report-shell:has(.results-dashboard) .tabs button { min-height: 48px; padding-block: 10px; }
 }
 @media screen and (max-width: 900px) {
   .results-dashboard .mobile-engine { display: flex; gap: 8px; margin: 0 0 10px; }
@@ -560,17 +604,17 @@
   .results-dashboard .snapshot-positions .engine-google.engine-start { border-left-width: 1px; }
 }
 @media (max-width: 600px) {
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) { padding: 16px 14px 0; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-header { padding: 16px; gap: 12px; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-heading h1 { font-size: 23px; line-height: 1.25; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .month-picker select { min-height: 44px; padding-block: 8px; font-size: 14px; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .month-picker svg { top: 12px; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .report-nav { margin-top: 12px; }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .report-shell:has(#panel-results:not([hidden]) .results-dashboard) .tabs button { min-height: 44px; padding-block: 8px; }
+  .report-shell:has(.results-dashboard) { padding: 16px 14px 0; }
+  .report-shell:has(.results-dashboard) .report-header { padding: 16px; gap: 12px; }
+  .report-shell:has(.results-dashboard) .report-heading h1 { font-size: 23px; line-height: 1.25; }
+  .report-shell:has(.results-dashboard) .month-picker select { min-height: 44px; padding-block: 8px; font-size: 14px; }
+  .report-shell:has(.results-dashboard) .month-picker svg { top: 12px; }
+  .report-shell:has(.results-dashboard) .report-nav { margin-top: 12px; }
+  .report-shell:has(.results-dashboard) .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-shell:has(.results-dashboard) .tabs button { min-height: 44px; padding-block: 8px; }
+  .report-shell:has(.results-dashboard) :is(.results-heading, .works-heading) { padding-block: 20px 16px; }
+  .report-shell:has(.results-dashboard) :is(.results-heading, .works-heading) h2 { text-wrap: pretty; }
   .results-dashboard { --results-inset: 14px; }
-  .results-dashboard .results-heading { padding-block: 20px 16px; }
-  .results-dashboard .results-heading h2 { text-wrap: pretty; }
   .rank-overview-table { margin-top: 12px; }
   .rank-overview-table thead th:first-child { width: 62px; }
   .rank-overview-table :is(th, td) { padding: 8px; }
