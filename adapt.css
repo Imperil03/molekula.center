@@ -1388,33 +1388,51 @@ dialog::backdrop {
 .cohort-card { --plot-height: 112px; }
 .cohort-engine .dist-head { margin-bottom: 0; }
 .cohort-chart {
+  --label-space: 24px; --month-slot: 34px;
   display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 8px;
-  align-items: start; padding-top: 24px; font-variant-numeric: tabular-nums;
+  align-items: start; font-variant-numeric: tabular-nums;
 }
-.cohort-axis { position: relative; height: var(--plot-height); min-width: 3ch; color: var(--muted); font-size: 11px; line-height: 1; }
+.cohort-axis { position: relative; height: var(--plot-height); margin-top: var(--label-space); min-width: 3ch; color: var(--muted); font-size: 11px; line-height: 1; }
 .cohort-axis span { position: absolute; right: 0; top: 0; transform: translateY(-50%); }
 .cohort-axis span:last-child { top: 100%; }
-.cohort-pair { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; }
-.cohort-pair::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: var(--plot-height); box-sizing: border-box;
+.cohort-viewport { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.cohort-series {
+  position: relative; display: grid; grid-template-columns: repeat(var(--columns),minmax(0,1fr));
+  min-width: calc(var(--columns) * var(--month-slot)); margin: 0; padding-top: var(--label-space);
+}
+.cohort-series::before {
+  content: ""; position: absolute; inset: var(--label-space) 0 auto; height: var(--plot-height); box-sizing: border-box;
   border-top: 1px dashed #d8dedb; border-bottom: 1px solid #aab3ae; pointer-events: none;
 }
 .cohort-period {
+  container: cohort-month / inline-size;
   display: grid; grid-template: var(--plot-height) auto / minmax(0,1fr); row-gap: 5px;
   justify-items: center; text-align: center;
 }
-.cohort-period dt { grid-area: 2 / 1; color: var(--muted); font-size: 13px; }
-.cohort-period dd { grid-area: 1 / 1; position: relative; width: min(55%,64px); margin: 0; }
+.cohort-period dt { grid-area: 2 / 1; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.cohort-period time small { display: block; font-size: 10px; }
+.cohort-month-short { display: none; }
+.cohort-period dd { grid-area: 1 / 1; position: relative; width: min(58%,58px); margin: 0; }
 .cohort-column {
   position: absolute; inset: auto 0 0; height: var(--column-height); background: #abb6b0;
   border-radius: 4px 4px 0 0;
 }
+.cohort-yandex .history .cohort-column { background: #cd9167; }
+.cohort-google .history .cohort-column { background: #7d9bc3; }
 .cohort-yandex .latest .cohort-column { background: var(--y); }
 .cohort-google .latest .cohort-column { background: var(--g); }
 .cohort-period strong {
   position: absolute; bottom: calc(var(--column-height, 0%) + 3px); left: 50%;
   transform: translateX(-50%); padding-inline: 3px; background: var(--cohort-surface);
   font-size: 16px; line-height: 1.15; white-space: nowrap;
+}
+@container cohort-month (max-width: 58px) {
+  .cohort-month-full { display: none; }
+  .cohort-month-short { display: inline; }
+  .cohort-period strong { font-size: 13px; padding-inline: 1px; }
+}
+@media (max-width: 760px) {
+  .cohort-chart { --month-slot: 30px; gap: 6px; }
 }
 @media screen and (min-width: 761px) {
   .pages-grid { align-items: stretch; }

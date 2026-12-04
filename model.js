@@ -25,13 +25,16 @@
     return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
       !Number.isNaN(Date.parse(value)) && new Date(value + 'T12:00:00Z').toISOString().slice(0,10) === value;
   }
-  function snapshotDate(snapshot, engine) {
-    const checkedAt = snapshot?.engines?.[engine]?.checkedAt;
+  const localDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',year:'numeric',month:'2-digit',day:'2-digit'});
+  function checkedDay(checkedAt) {
     if (validDate(checkedAt)) return checkedAt;
     if (typeof checkedAt === 'string' && Number.isFinite(Date.parse(checkedAt))) {
-      return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Yekaterinburg',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(checkedAt));
+      return localDay.format(new Date(checkedAt));
     }
-    return snapshot?.date;
+    return null;
+  }
+  function snapshotDate(snapshot, engine) {
+    return checkedDay(snapshot?.engines?.[engine]?.checkedAt) || snapshot?.date;
   }
   function rankChange(before, after, comparable, isNew = false) {
     if (!comparable || after === undefined) return {kind:'no_data', amount:null};
@@ -62,6 +65,63 @@
     const value = status === 'found' ? row?.[engine] : status === 'not_found' ? null : undefined;
     return {...saved, status, value, depth:saved?.depth ?? snapshot?.engines?.[engine]?.depth,
       checkedAt:saved?.checkedAt ?? snapshot?.engines?.[engine]?.checkedAt ?? snapshot?.date};
+  }
+  function startingCohort(view, saved = [], throughMonth = view?.after?.date?.slice(0,7)) {
+    const start = view?.start;
+    if (!start || !validDate(throughMonth + '-01')) return null;
+    const measured = obs => (obs.status === 'found' && Number.isInteger(obs.value) && obs.value > 0) ||
+      (obs.status === 'not_found' && (obs.depth == null || obs.depth >= 10));
+    const cohort = start.rows.filter(row => ENGINES.every(e => measured(observation(start,row,e))));
+    if (!cohort.length) return null;
+
+    const firstMonth = ENGINES.map(e => snapshotDate(start,e)).sort()[0].slice(0,7);
+    const months = [];
+    for (let month = firstMonth; month <= throughMonth;) {
+      months.push(month);
+      month = new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1)).toISOString().slice(0,7);
+    }
+    if (!months.length) return null;
+    const candidates = new Set([...(view.history || []),view.before,...saved,view.after].filter(Boolean));
+    const indices = new Map();
+    function countPeriod(month,entry,engine) {
+      const date = entry?.date || null, snap = entry?.snap;
+      const same = Boolean(snap && sameSettings(start,snap,engine));
+      let count = 0, checked = 0;
+      if (same) {
+        if (!indices.has(snap)) indices.set(snap,new Map(snap.rows.map(row => [row.id,row])));
+        const index = indices.get(snap);
+        for (const original of cohort) {
+          const row = index.get(original.id);
+          if (!row || normalize(row.query) !== normalize(original.query)) continue;
+          const obs = observation(snap,row,engine);
+          const rowDate = row.observations?.[engine]?.checkedAt;
+          if (!measured(obs) || (rowDate && checkedDay(rowDate)?.slice(0,7) !== month)) continue;
+          checked++;
+          if (obs.status === 'found' && obs.value <= 10) count++;
+        }
+      }
+      return {month,date,count:checked === cohort.length ? count : null,checked,same};
+    }
+    const engines = ENGINES.map(engine => {
+      const startDate = snapshotDate(start,engine), startMonth = startDate.slice(0,7);
+      const cutoff = snapshotDate(view.after,engine);
+      const selected = new Map();
+      for (const snap of candidates) {
+        const date = snapshotDate(snap,engine);
+        if (!validDate(date) || date <= startDate || (cutoff && date > cutoff) || date.slice(0,7) > throughMonth) continue;
+        if (!snap.engines?.[engine] && !snap.rows.some(r => own(r,engine) || r.observations?.[engine])) continue;
+        const month = date.slice(0,7), current = selected.get(month);
+        // On equal dates prefer the owning month's snapshot to a copy carried forward in a later month.
+        if (!current || date > current.date || (date === current.date &&
+            (snap.date.startsWith(month) || !current.snap.date.startsWith(month)))) selected.set(month,{date,snap});
+      }
+      selected.set(startMonth,{date:startDate,snap:start});
+      const periods = months.map(month => countPeriod(month,selected.get(month),engine));
+      const last = periods.at(-1);
+      return {engine,initial:periods.find(p => p.month === startMonth)?.count ?? null,
+        current:last.count,checked:last.checked,same:last.same,periods};
+    });
+    return {total:cohort.length,engines};
   }
   function rankingsView(rankings) {
     if (!rankings?.after) return null;
@@ -146,10 +206,31 @@
   }
   function validateData(data) {
     const errors = [], check = (test, message) => { if (!test) errors.push(message); };
+    function validateSnapshot(snapshot,label) {
+      if (!snapshot || !Array.isArray(snapshot.rows)) { check(false,label+' — отсутствуют строки замера.'); return; }
+      check(validDate(snapshot.date) && snapshot.region && snapshot.device && snapshot.sourceKey, `${label}: неполные настройки замера.`);
+      check(Array.isArray(snapshot.rows) && new Set(snapshot.rows.map(r => r.id)).size === snapshot.rows.length, `${label}: неполные или повторные запросы.`);
+      for (const row of snapshot.rows || []) {
+        check(typeof row.id === 'string' && typeof row.query === 'string' && row.query.trim(), `${label}: запрос без ID или текста.`);
+        for (const engine of ENGINES) if (own(row, engine)) check(row[engine] === null || (Number.isInteger(row[engine]) && row[engine] > 0 && row[engine] <= 1000), `${label}: неверная позиция.`);
+        for (const engine of ENGINES) if (row.observations?.[engine]) {
+          const item = row.observations[engine];
+          check(['found','not_found','error','missing'].includes(item.status), `${label}: неверный статус замера.`);
+          check(item.status !== 'found' || (Number.isInteger(row[engine]) && row[engine] > 0), `${label}: найденная позиция отсутствует.`);
+          check(item.status !== 'not_found' || row[engine] === null, `${label}: отсутствие сайта не подтверждено.`);
+          check(!own(item,'depth') || (Number.isInteger(item.depth) && item.depth > 0), `${label}: неверная глубина замера.`);
+          check(!item.url || !!safeHref(item.url), `${label}: небезопасный URL замера.`);
+        }
+      }
+    }
     if (!data?.project || !Array.isArray(data.reports)) return ['Нет настроек проекта или месяцев.'];
     check(data.project.id === 'molekula' && data.project.website === 'https://molekula.center/', 'Неверный проект отчёта.');
     check(months(data).includes(data.project.currentMonth), 'Текущий месяц отсутствует.');
     check(new Set(months(data)).size === data.reports.length, 'Повторный месяц.');
+    if (data.rankingHistory !== undefined) {
+      if (!Array.isArray(data.rankingHistory)) return [...errors,'Неверный формат сохранённых замеров.'];
+      for (const snapshot of data.rankingHistory) validateSnapshot(snapshot,'История позиций');
+    }
     for (const report of data.reports) {
       const label = report.month;
       check(report.projectId === data.project.id && /^\d{4}-(0[1-9]|1[0-2])$/.test(label), 'Неверный идентификатор месяца.');
@@ -179,20 +260,7 @@
         }
         for (const download of report.rankings.downloads || []) check(typeof download.label === 'string' && !!safeHref(download.url), `${label}: небезопасная выгрузка позиций.`);
         for (const snapshot of [report.rankings.start, report.rankings.before, report.rankings.after,...(report.rankings.history || [])].filter(Boolean)) {
-          check(validDate(snapshot.date) && snapshot.region && snapshot.device && snapshot.sourceKey, `${label}: неполные настройки замера.`);
-          check(Array.isArray(snapshot.rows) && new Set(snapshot.rows.map(r => r.id)).size === snapshot.rows.length, `${label}: неполные или повторные запросы.`);
-          for (const row of snapshot.rows || []) {
-            check(typeof row.id === 'string' && typeof row.query === 'string' && row.query.trim(), `${label}: запрос без ID или текста.`);
-            for (const engine of ENGINES) if (own(row, engine)) check(row[engine] === null || (Number.isInteger(row[engine]) && row[engine] > 0 && row[engine] <= 1000), `${label}: неверная позиция.`);
-            for (const engine of ENGINES) if (row.observations?.[engine]) {
-              const item = row.observations[engine];
-              check(['found','not_found','error','missing'].includes(item.status), `${label}: неверный статус замера.`);
-              check(item.status !== 'found' || (Number.isInteger(row[engine]) && row[engine] > 0), `${label}: найденная позиция отсутствует.`);
-              check(item.status !== 'not_found' || row[engine] === null, `${label}: отсутствие сайта не подтверждено.`);
-              check(!own(item,'depth') || (Number.isInteger(item.depth) && item.depth > 0), `${label}: неверная глубина замера.`);
-              check(!item.url || !!safeHref(item.url), `${label}: небезопасный URL замера.`);
-            }
-          }
+          validateSnapshot(snapshot,label);
         }
         if (report.rankings.before) check(report.rankings.before.date < report.rankings.after.date, `${label}: неверный порядок дат.`);
         if (report.rankings.start) check(report.rankings.start.date <= (report.rankings.before?.date || report.rankings.after.date), `${label}: первый замер позже отчётного периода.`);
@@ -264,5 +332,5 @@
     }
     return errors;
   }
-  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, snapshotDate, normalize, rankChange, settingsContext, sameSettings, observation, rankingsView, filterRows, topShare, validateData};
+  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, snapshotDate, normalize, rankChange, settingsContext, sameSettings, observation, startingCohort, rankingsView, filterRows, topShare, validateData};
 });

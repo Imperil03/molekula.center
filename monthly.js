@@ -217,49 +217,33 @@
     if (sort==='change') top.sort((a,b)=>(b.current-b.previous)-(a.current-a.previous) || byVisits(a,b));
     return top;
   }
-  function startingCohort(view) {
-    if (!view?.start || !view.after || view.start.date===view.after.date) return null;
-    const measured=o=>o.status==='found' || (o.status==='not_found' && (o.depth==null || o.depth>=10));
-    const inTop=o=>o.status==='found' && o.value>=1 && o.value<=10;
-    const cohort=view.start.rows.filter(row=>M.ENGINES.every(e=>measured(M.observation(view.start,row,e))));
-    if (!cohort.length) return null;
-    const after=new Map(view.after.rows.map(row=>[row.id,row]));
-    const engines=M.ENGINES.map(engine=>{
-      const same=M.sameSettings(view.start,view.after,engine);
-      let initial=0, current=0, checked=0;
-      for (const original of cohort) {
-        if (inTop(M.observation(view.start,original,engine))) initial++;
-        const row=after.get(original.id);
-        if (!same || !row || M.normalize(row.query)!==M.normalize(original.query)) continue;
-        const observation=M.observation(view.after,row,engine);
-        if (measured(observation)) {
-          checked++;
-          if (inTop(observation)) current++;
-        }
-      }
-      return {engine,initial,current:checked===cohort.length?current:null,checked,same};
-    });
-    return {total:cohort.length,engines};
-  }
-  function startingPanel(view) {
-    const cohort=startingCohort(view);
+  function startingPanel(cohort) {
     if (!cohort) return '';
-    const rows=cohort.engines.map(({engine,initial,current,checked,same})=>{
-      const start=M.snapshotDate(view.start,engine), end=M.snapshotDate(view.after,engine);
-      function column(date,value,role) {
-        const month=M.monthLabel(date.slice(0,7),date.slice(0,4)!==end.slice(0,4));
-        const height=value===null?'':` style="--column-height:${value/cohort.total*100}%"`;
-        const mark=value===null?'':'<span class="cohort-column" aria-hidden="true"></span>';
-        const label=value===null?'<strong aria-label="Нет сопоставимого замера">—</strong>':`<strong>${number(value)}</strong>`;
-        return `<div class="cohort-period ${role}"><dt><time datetime="${date}" title="${dateText(date)} ${date.slice(0,4)}">${month}</time></dt>
-          <dd${height}>${mark}${label}</dd></div>`;
-      }
-      const delta=current===null?'':changeMarkup(current-initial,' '+queries(current-initial));
-      const incomplete=current===null?`<p class="small">${same?'Проверено '+checked+' из '+cohort.total+' запросов.':'Нет сопоставимого замера.'}</p>`:'';
+    function gap(point) {
+      if (!point.date) return 'Нет замера.';
+      if (!point.same) return 'Нет сопоставимого замера.';
+      return `Проверено ${point.checked} из ${cohort.total} запросов.`;
+    }
+    const rows=cohort.engines.map(({engine,initial,current,periods})=>{
+      const last=periods.at(-1), crossesYear=periods[0].month.slice(0,4)!==last.month.slice(0,4);
+      const columns=periods.map((point,index)=>{
+        const {month,date,count}=point, label=M.monthLabel(month,false);
+        const year=crossesYear && (index===0 || month.endsWith('-01')) ? `<small>${month.slice(0,4)}</small>` : '';
+        const details=date ? dateText(date)+' '+date.slice(0,4) : M.monthLabel(month);
+        const title=details+' · '+(count===null?gap(point):number(count)+' '+queries(count)+' в топ-10');
+        const role=index===0?'baseline':index===periods.length-1?'latest':'history';
+        const term=`<time datetime="${date||month}" aria-label="${M.monthLabel(month)}"><span class="cohort-month-full">${label}</span><span class="cohort-month-short" aria-hidden="true">${shortNames[Number(month.slice(5))-1]}</span>${year}</time>`;
+        const metric=count===null ? '<dd><strong aria-label="Нет сопоставимого замера">—</strong></dd>' :
+          `<dd style="--column-height:${count/cohort.total*100}%"><span class="cohort-column" aria-hidden="true"></span><strong>${number(count)}</strong></dd>`;
+        return `<div class="cohort-period ${role}" title="${esc(title)}"><dt>${term}</dt>${metric}</div>`;
+      }).join('');
+      const change=periods.length>1 && initial!==null && current!==null ? current-initial : null;
+      const delta=change===null?'':changeMarkup(change,' '+queries(change));
+      const gaps=periods.filter(p=>p.count===null).map(p=>M.monthLabel(p.month,crossesYear)+' · '+gap(p)).join(' ');
       return `<div class="cohort-engine cohort-${engine}"><div class="dist-head"><span>${engineDot(engine)} ${engines[engine]} · топ-10</span>${delta}</div>
         <div class="cohort-chart"><div class="cohort-axis" aria-hidden="true"><span>${number(cohort.total)}</span><span>0</span></div>
-          <dl class="cohort-pair" aria-label="Число запросов в топ-10 · ${engines[engine]}">${column(start,initial,'baseline')}${column(end,current,'latest')}</dl></div>
-        ${incomplete}</div>`;
+          <div class="cohort-viewport" role="region" aria-label="Позиции по месяцам · ${engines[engine]}" tabindex="0"><dl class="cohort-series" style="--columns:${periods.length}" aria-label="Число запросов в топ-10">${columns}</dl></div></div>
+        ${gaps?`<p class="small">${esc(gaps)}</p>`:''}</div>`;
     }).join('');
     return `<article class="card panel cohort-card"><div class="section-head"><div><h2>Позиции с начала продвижения</h2>
       <p>Сравнение по одной и той же группе из ${number(cohort.total)} ${word(cohort.total,'запроса','запросов','запросов')}.</p></div></div>${rows}</article>`;
@@ -272,7 +256,8 @@
       intro='<p>'+esc(text).replace(/(на )(\d+(?:,\d+)?%)/,'$1<strong>$2</strong>')+'</p>';
     }
     const heading=`<div class="summary result-summary"><div><h2>Итоги ${monthNames[Number(report.month.slice(5))-1]}</h2>${intro}</div></div>`;
-    const highlights=(data?landingPanel(data):'')+startingPanel(view);
+    const cohort = Object.hasOwn(report,'cohortHistory') ? report.cohortHistory : M.startingCohort(view,[],report.month);
+    const highlights=(data?landingPanel(data):'')+startingPanel(cohort);
     return `<div class="month-report">${heading}${cards(data,view)}
       ${data||view?`<div class="two">${data?chartPanel(data):''}${view?positionSummary(view):''}</div>`:''}
       ${view && report.directionGroups?.length?directions(view,report.directionGroups):''}
@@ -379,5 +364,5 @@
       ${report.plan.map((item,i)=>`<div class="plan-row"><span class="small">${String(i+1).padStart(2,'0')}</span><strong>${esc(item.title)}</strong><div>${paragraphsHTML(item.text)}</div></div>`).join('')}</article>`:'';
     return heading+list+plan;
   }
-  return {render,bind,works,landingRows,summary,rankValues,startingCohort};
+  return {render,bind,works,landingRows,summary,rankValues,startingCohort:M.startingCohort};
 });
