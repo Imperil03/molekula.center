@@ -111,13 +111,14 @@
     }
     return {start, before, after, rows, stats, metaMatch:ENGINES.every(e => matches[e])};
   }
-  function filterRows(rows, {search = '', direction = '', trend = 'all', cohort = 'all'} = {}, cohorts = []) {
+  function filterRows(rows, {search = '', direction = '', trend = 'all', cohort = 'all'} = {}, cohorts = [], groups = []) {
     const term = normalize(search).replaceAll('ё', 'е');
     const preset = cohorts.find(item => item.id === cohort), cohortIds = preset && new Set(preset.keywordIds);
+    const sectionIds = typeof direction === 'string' && direction.startsWith('section:') ? new Set(groups[Number(direction.slice(8))]?.ids || []) : null;
     return rows.filter(row => {
       if (cohortIds && !cohortIds.has(row.id)) return false;
       if (term && !normalize(row.query).replaceAll('ё','е').includes(term)) return false;
-      if (direction && row.direction !== direction) return false;
+      if (sectionIds ? !sectionIds.has(row.id) : direction && row.direction !== direction) return false;
       const kinds = ENGINES.map(e => row[e]?.change?.kind || 'no_data');
       if (trend === 'up') return kinds.some(k => ['up','appeared'].includes(k));
       if (trend === 'down') return kinds.some(k => ['down','lost'].includes(k));
@@ -225,6 +226,8 @@
         `${label}: у каждого пункта плана должен быть заголовок.`);
       check(new Set((report.works || []).map(w => w.id)).size === report.works?.length, `${label}: повторные работы.`);
       for (const work of report.works || []) {
+        if (work.group !== undefined) check(typeof work.group === 'string' && work.group.trim(), `${label}: пустая группа работ.`);
+        if (work.redirectCount !== undefined) check(Number.isSafeInteger(work.redirectCount) && work.redirectCount >= 0, `${label}: неверное количество восстановленных адресов.`);
         check(['id','title','summary','result'].every(k => typeof work[k] === 'string' && work[k].trim()), `${label}: неполная работа.`);
         check(work.why === null || typeof work.why === 'string', `${label}: неверное пояснение работы.`);
         for (const section of work.sections || []) {

@@ -8,20 +8,30 @@
   <title>Отчёт по продвижению сайта «Молекула»</title>
   <link rel="preload" href="assets/fonts/Montserrat-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Montserrat-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=631f88daee0b">
-  <link rel="stylesheet" href="results.css?v=2985867da92b">
-  <link rel="stylesheet" href="adapt.css?v=1ce1b27915ce">
-  <script src="report-data.js?v=36c776a45d93" defer></script>
-  <script src="model.js?v=7a3ccc5dadf6" defer></script>
-  <script src="monthly.js?v=e6aff658b897" defer></script>
-  <script src="app.js?v=d146be881930" defer></script>
+  <link rel="stylesheet" data-theme="archive" media="not all" href="styles.css?v=631f88daee0b">
+  <link rel="stylesheet" data-theme="archive" media="not all" href="results.css?v=2985867da92b">
+  <link rel="stylesheet" data-theme="archive" media="not all" href="archive.css?v=7cb7ce9fedfb">
+  <link rel="stylesheet" data-theme="calendar" href="adapt.css?v=3e37106db0fa">
+  <script>
+    function setReportTheme(calendar) {
+      const theme = calendar ? 'calendar' : 'archive';
+      if (document.documentElement.dataset.theme === theme) return;
+      document.documentElement.dataset.theme = theme;
+      for (const sheet of document.querySelectorAll('link[data-theme]')) sheet.media = sheet.dataset.theme === theme ? 'all' : 'not all';
+    }
+    setReportTheme((new URLSearchParams(location.search).get('month') || '2026-11') >= '2026-11');
+  </script>
+  <script src="report-data.js?v=7126ebd2c52f" defer></script>
+  <script src="model.js?v=f19634f4de18" defer></script>
+  <script src="monthly.js?v=2c812959f60a" defer></script>
+  <script src="app.js?v=24c0078e1765" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#report-content">К содержанию отчёта</a>
-  <div class="report-shell">
-    <header class="report-header">
-      <div class="report-heading"><h1><span id="heading-prefix">Отчёт по продвижению сайта </span><span id="report-client">«Молекула»</span><span id="heading-tail" hidden> / SEO-продвижение</span></h1></div>
-      <div class="month-picker"><label for="report-month">Месяц отчёта</label><div class="select-wrap"><select id="report-month" aria-label="Месяц отчёта"></select><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div></div>
+  <div class="report-shell shell">
+    <header class="report-header project">
+      <div class="report-heading"><h1><span id="heading-prefix">Отчёт по продвижению сайта </span><span id="report-client">«Молекула»</span><span id="heading-tail" hidden><span class="project-slash"> / </span>SEO-продвижение</span></h1></div>
+      <div class="month-picker period"><label for="report-month">Месяц отчёта</label><div class="select-wrap"><select id="report-month" aria-label="Месяц отчёта"></select><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div></div>
     </header>
     <nav class="report-nav" aria-label="Разделы отчёта">
       <div class="tabs" role="tablist" aria-label="Отчёт по продвижению сайта">
@@ -34,10 +44,10 @@
       <section id="panel-works" role="tabpanel" aria-labelledby="tab-works" tabindex="-1" hidden></section>
       <noscript><p class="notice">Для переключения месяцев и просмотра отчёта включите JavaScript в браузере.</p></noscript>
     </main>
-    <footer class="report-footer"><a id="site-link" href="https://molekula.center/" target="_blank" rel="noopener noreferrer">molekula.center <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a><span id="period-label">Июль 2026 — октябрь 2026</span></footer>
+    <footer class="report-footer footer"><a id="site-link" href="https://molekula.center/" target="_blank" rel="noopener noreferrer">molekula.center <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a><span id="period-label">Июль 2026 — октябрь 2026</span></footer>
   </div>
   <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
-    <div class="drawer-header"><div><h2 id="detail-title"></h2><p id="detail-meta"></p></div><button type="button" id="close-detail" class="icon-button" aria-label="Закрыть подробности" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="drawer-header drawer-head"><div><h2 id="detail-title"></h2><p id="detail-meta"></p></div><button type="button" id="close-detail" class="icon-button" aria-label="Закрыть подробности" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div id="detail-body" class="drawer-body"></div>
   </dialog>
   <dialog id="image-dialog" class="image-viewer" aria-labelledby="image-title">

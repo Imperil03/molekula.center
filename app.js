@@ -236,7 +236,7 @@
     positionColumns = Object.fromEntries(M.ENGINES.map(engine => [engine, archive ? archive.dates[engine].map((d,i,dates) => ({...d,key:i,role:i === dates.length - 1 ? 'after' : i === 0 ? 'start' : 'before'})) :
       ['start','before','after'].filter(role => view[role] && (role !== 'start' || M.snapshotDate(view.start,engine) !== M.snapshotDate(view.after,engine))).map(role => ({key:role,role,date:M.snapshotDate(view[role],engine)}))]));
     const counts = Object.fromEntries(M.ENGINES.map(e => [e,positionColumns[e].length]));
-    const selected = M.filterRows(rows,state.filters,report.rankings?.cohorts);
+    const selected = M.filterRows(rows,state.filters,report.rankings?.cohorts,report.directionGroups);
     const heading = engine => positionColumns[engine].map((column,i) => {
       const share = archive ? null : M.topShare(selected,engine,column.key), shareId = `rank-share-${engine}-${column.key}`;
       const metric = archive ? '' : `<span class="rank-header-share"><span class="rank-header-range" aria-hidden="true">1–10</span><span id="${shareId}" class="rank-header-percent" aria-label="${topShareLabel(share)}" title="${topShareLabel(share)}">${topShareText(share)}</span></span>`;
@@ -251,6 +251,29 @@
     const engineTitles = M.ENGINES.map(engine => `<th id="engine-${engine}" colspan="${counts[engine]}" scope="colgroup" class="engine-${engine} engine-title engine-start">${engineLabelHTML(engine,dashboard)}</th>`)
       .join(dashboard ? '<td class="rank-engine-gap" rowspan="2" aria-hidden="true"></td>' : '');
     const cohorts = report.rankings?.cohorts || [], downloads = report.rankings?.downloads || [];
+    if (report.calendarEnabled) {
+      const options = (items,current) => items.map(([value,label]) => `<option value="${esc(value)}"${value===current?' selected':''}>${esc(label)}</option>`).join('');
+      const groups=(report.directionGroups || []).map((g,i)=>['section:'+i,g.label]);
+      const engines=M.ENGINES.map(e=>`<button type="button" data-engine="${e}" aria-pressed="${state.engine===e}" class="${state.engine===e?'active':''}">${engineLabelHTML(e,true)}</button>`).join('');
+      const preset=cohorts.length?`<select id="cohort-filter" aria-label="Выборка запросов">${options([['all','Все '+rows.length+' запросов'],...cohorts.filter(c=>c.id!=='all').map(c=>[c.id,c.label])],state.filters.cohort)}</select>`:'';
+      const trend=view.before?`<select id="trend-filter" aria-label="Динамика за месяц">${options([['all','Все изменения'],['up','Рост'],['down','Снижение'],['same','Без изменений']],state.filters.trend)}</select>`:'';
+      return `<article class="card panel wide jump" id="positions" aria-labelledby="positions-title">
+        <div class="section-head"><div><h2 id="positions-title" tabindex="-1">Позиции поисковых запросов</h2></div>
+        <button type="button" id="download-positions" aria-label="Скачать CSV">↓ CSV</button></div>
+        <form class="filterbar" id="query-filters" role="search" aria-label="Фильтры запросов">
+          <input id="query-search" type="search" aria-label="Найти запрос" placeholder="Найти запрос…" value="${esc(state.filters.search)}">
+          <select id="direction-filter" aria-label="Направление"><option value="">Все направления</option>
+            ${groups.length?'<optgroup label="Направления клиники">'+options(groups,state.filters.direction)+'</optgroup>':''}
+            <optgroup label="Группы запросов">${options(directions.map(d=>[d,d]),state.filters.direction)}</optgroup></select>
+          ${trend}${preset}<button type="reset" id="reset-query-filters">Сбросить</button></form>
+        <div class="controls mobile-engine" role="group" aria-label="Поисковик в таблице">${engines}</div>
+        <div class="table-scroll" id="positions-wrap" data-engine="${state.engine}" role="region" tabindex="0" aria-label="Позиции запросов">
+          <table class="rank-table snapshot-positions"><caption class="sr-only">Позиции запросов за ${esc(M.monthLabel(state.month).toLowerCase())}</caption>
+          ${columns}<thead><tr><th id="query-heading" rowspan="2" scope="col">Запрос</th>${engineTitles}</tr><tr>${M.ENGINES.map(heading).join('')}</tr></thead><tbody id="query-rows"></tbody></table></div>
+        <p id="query-empty" class="small" hidden>Запросы не найдены. Измените поиск или фильтры.</p>
+        <div class="landing-footer"><span class="small" id="query-count" role="status" aria-live="polite"></span><button type="button" class="links-btn" id="show-more">Показать ещё 25 ↓</button></div>
+        ${downloads.length?'<div class="ranking-downloads">'+downloads.map(linkHTML).join('')+'</div>':''}</article>`;
+    }
     const trends = [['all','Все изменения'],['up','Рост'],['down','Снижение'],['same','Без изменений']];
     if (state.month < '2026-11') trends.push(['new','Новые запросы']);
     const cohortFilter = cohorts.length ? `<div class="filter-field cohort"><label for="cohort-filter">Выборка запросов</label><div class="select-wrap"><select id="cohort-filter"><option value="all">Все ${rows.length} запросов</option>${cohorts.filter(c => c.id !== 'all').map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select>${icon('chevron')}</div></div>` : '';
@@ -283,7 +306,7 @@
   function renderQueries() {
     if (!$('query-rows')) return;
     const archive = report.archive, allRows = archive ? archive.rows : view.rows;
-    const filtered = M.filterRows(allRows,state.filters,report.rankings?.cohorts), visible = filtered.slice(0,state.limit);
+    const filtered = M.filterRows(allRows,state.filters,report.rankings?.cohorts,report.directionGroups), visible = filtered.slice(0,state.limit);
     const dashboard = !archive && (report.calendarEnabled || state.month >= '2026-12');
     const gap = dashboard ? '<td class="rank-engine-gap" aria-hidden="true"></td>' : '';
     for (const engine of M.ENGINES) for (const column of positionColumns[engine]) {
@@ -309,7 +332,7 @@
     const reset = $('reset-query-filters');
     if (reset) {
       const {search,direction,trend,cohort} = state.filters;
-      reset.hidden = !search && !direction && trend === 'all' && cohort === 'all';
+      reset.hidden = !report.calendarEnabled && !search && !direction && trend === 'all' && cohort === 'all';
     }
   }
   function resultsHTML() {
@@ -391,7 +414,8 @@
     }
     dialog.dataset.reportView = 'works'; $('detail-title').textContent = work.title; $('detail-meta').hidden = true;
     const sections = (work.sections || []).map(sectionHTML).join('');
-    $('detail-body').innerHTML = `<section class="actual-result"><h3>Что сделали</h3>${detailParagraphsHTML(work.result)}${work.resultBullets?.length ? `<ul class="result-bullets">${work.resultBullets.map(b => `<li>${strongHTML(b)}</li>`).join('')}</ul>` : ''}${sections}${(work.evidence || []).map(evidenceHTML).join('')}</section>`;
+    const why=report.calendarEnabled && work.why ? '<h3>Для чего это нужно</h3>'+paragraphsHTML(work.why) : '';
+    $('detail-body').innerHTML = `<section class="actual-result"><h3>Что сделали</h3>${detailParagraphsHTML(work.result)}${work.resultBullets?.length ? `<ul class="result-bullets">${work.resultBullets.map(b => `<li>${strongHTML(b)}</li>`).join('')}</ul>` : ''}${why}${sections}${(work.evidence || []).map(evidenceHTML).join('')}</section>`;
     if (!dialog.open) { dialog.showModal(); document.body.classList.add('dialog-open'); }
     $('detail-body').scrollTop = 0; $('close-detail').focus({preventScroll:true}); currentDetail = key;
   }
@@ -400,17 +424,22 @@
     if (renderedMonth !== state.month) {
       unbindMonthly?.();
       const modern = Boolean(report.calendarEnabled);
+      setReportTheme(modern);
       $('heading-prefix').hidden = modern;
       $('heading-tail').hidden = !modern;
       $('report-client').textContent = modern ? data.project.name : `«${data.project.name}»`;
-      const plan = modern && report.plan?.length ? '<section class="month-panel next-plan"><h3>План на следующий месяц</h3><ul>' + report.plan.map(item => '<li><strong>'+esc(item.title)+'</strong>'+paragraphsHTML(item.text)+'</li>').join('')+'</ul></section>' : '';
-      $('works-label').textContent = plan ? 'Работы и план' : 'Работы';
+      $('works-label').textContent = modern && report.plan?.length ? 'Работы и план' : 'Работы';
       $('panel-results').innerHTML = resultsHTML();
-      $('panel-works').innerHTML = worksHTML() + plan;
+      $('panel-works').innerHTML = modern ? window.MonthlyReport.works(report,paragraphsHTML) : worksHTML();
       unbindMonthly = modern ? window.MonthlyReport.bind($('panel-results'),report.calendar) : null;
       renderedMonth = state.month;
     }
-    for (const tab of tabs) { $('tab-' + tab).setAttribute('aria-selected',String(state.tab === tab)); $('tab-' + tab).tabIndex = state.tab === tab ? 0 : -1; $('panel-' + tab).hidden = state.tab !== tab; }
+    for (const tab of tabs) {
+      const button=$('tab-'+tab), selected=state.tab===tab;
+      button.setAttribute('aria-selected',String(selected));
+      button.classList.toggle('active',Boolean(report.calendarEnabled && selected));
+      button.tabIndex=selected?0:-1; $('panel-'+tab).hidden=!selected;
+    }
     $('work-count').hidden = !report.works.length; $('work-count').textContent = report.works.length;
     document.title = `Отчёт по продвижению сайта «${data.project.name}» — ${M.monthLabel(state.month)}`;
     renderQueries(); renderDetail();
@@ -430,7 +459,7 @@
   });
   document.addEventListener('click',event => {
     if (event.target.closest('#download-positions') && view) {
-      const rows = M.filterRows(view.rows,state.filters,report.rankings?.cohorts);
+      const rows = M.filterRows(view.rows,state.filters,report.rankings?.cohorts,report.directionGroups);
       const csv = window.MonthlyReport.csv(rows,positionColumns);
       const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
       const link = document.createElement('a');
@@ -440,14 +469,24 @@
       return;
     }
     const work = event.target.closest('[data-work]'); if (work) { lastOpener = work; navigate({detail:work.dataset.work}); return; }
-    if (event.target.closest('#jump-to-positions')) {
+    const groupLink=event.target.closest('[data-direction-group]');
+    if (groupLink) {
+      state.filters={...defaultFilters(),direction:'section:'+groupLink.dataset.directionGroup};
+      state.limit=25;
+      $('query-search').value='';
+      if ($('trend-filter')) $('trend-filter').value='all';
+      if ($('cohort-filter')) $('cohort-filter').value='all';
+      $('direction-filter').value=state.filters.direction;
+      renderQueries();
+    }
+    if (groupLink || event.target.closest('#jump-to-positions')) {
       const title = $('positions-title');
       title.focus({preventScroll:true});
       title.scrollIntoView({block:'start'});
       return;
     }
     const engine = event.target.closest('button[data-engine]');
-    if (engine) { state.engine = engine.dataset.engine; $('positions-wrap').dataset.engine = state.engine; document.querySelectorAll('button[data-engine]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.engine === state.engine))); return; }
+    if (engine) { state.engine = engine.dataset.engine; $('positions-wrap').dataset.engine = state.engine; document.querySelectorAll('button[data-engine]').forEach(b => {const active=b.dataset.engine===state.engine; b.setAttribute('aria-pressed',String(active)); b.classList.toggle('active',!!report.calendarEnabled && active);}); return; }
     if (event.target.closest('#show-more')) { state.limit += 25; renderQueries(); }
   });
   document.addEventListener('input',event => { if (event.target.id === 'query-search') { state.filters.search = event.target.value; state.limit = 25; renderQueries(); } });
