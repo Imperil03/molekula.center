@@ -246,16 +246,20 @@
     if (!cohort) return '';
     const rows=cohort.engines.map(({engine,initial,current,checked,same})=>{
       const start=M.snapshotDate(view.start,engine), end=M.snapshotDate(view.after,engine);
-      function bar(date,value,role) {
+      function column(date,value,role) {
         const month=M.monthLabel(date.slice(0,7),date.slice(0,4)!==end.slice(0,4));
-        const width=value===null?0:value/cohort.total*100;
-        return `<div class="cohort-period ${role}"><time datetime="${date}" title="${dateText(date)} ${date.slice(0,4)}">${month}</time>
-          <span class="cohort-track" aria-hidden="true"><i style="width:${width}%"></i></span><strong>${value===null?'—':number(value)}</strong></div>`;
+        const height=value===null?'':` style="--column-height:${value/cohort.total*100}%"`;
+        const mark=value===null?'':'<span class="cohort-column" aria-hidden="true"></span>';
+        const label=value===null?'<strong aria-label="Нет сопоставимого замера">—</strong>':`<strong>${number(value)}</strong>`;
+        return `<div class="cohort-period ${role}"><dt><time datetime="${date}" title="${dateText(date)} ${date.slice(0,4)}">${month}</time></dt>
+          <dd${height}>${mark}${label}</dd></div>`;
       }
       const delta=current===null?'':changeMarkup(current-initial,' '+queries(current-initial));
       const incomplete=current===null?`<p class="small">${same?'Проверено '+checked+' из '+cohort.total+' запросов.':'Нет сопоставимого замера.'}</p>`:'';
       return `<div class="cohort-engine cohort-${engine}"><div class="dist-head"><span>${engineDot(engine)} ${engines[engine]} · топ-10</span>${delta}</div>
-        ${bar(start,initial,'baseline')}${bar(end,current,'latest')}${incomplete}</div>`;
+        <div class="cohort-chart"><div class="cohort-axis" aria-hidden="true"><span>${number(cohort.total)}</span><span>0</span></div>
+          <dl class="cohort-pair" aria-label="Число запросов в топ-10 · ${engines[engine]}">${column(start,initial,'baseline')}${column(end,current,'latest')}</dl></div>
+        ${incomplete}</div>`;
     }).join('');
     return `<article class="card panel cohort-card"><div class="section-head"><div><h2>Позиции с начала продвижения</h2>
       <p>Сравнение по одной и той же группе из ${number(cohort.total)} ${word(cohort.total,'запроса','запросов','запросов')}.</p></div></div>${rows}</article>`;
