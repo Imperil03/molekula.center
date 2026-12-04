@@ -22,6 +22,7 @@
   const state = {month:M.defaultMonth(data),tab:'results',detail:null,filters:defaultFilters(),limit:25,engine:'yandex'};
   let view = null, report = null, positionColumns = null, renderedMonth = null, currentDetail = null, lastOpener = null;
   let imageOpener = null, pressedBackdrop = false;
+  let unbindMonthly = null;
   const imageTrigger = title => ` data-image-title="${esc(title)}" aria-haspopup="dialog" aria-controls="image-dialog"`;
   function linkHTML(item) {
     const href = M.safeHref(item.url);
@@ -263,7 +264,7 @@
       : `<div class="table-filters">${filters}</div>${legend}`;
     const title = dashboard ? '<h3 id="positions-title" tabindex="-1">Позиции запросов</h3>' : '<h2>Позиции запросов</h2>';
     return `<section class="queries-card surface"${dashboard ? ' aria-labelledby="positions-title"' : ''}>
-      <div class="section-heading">${title}${downloads.length ? `<div class="ranking-downloads">${downloads.map(linkHTML).join('')}</div>` : ''}</div>
+      <div class="section-heading">${title}${report.calendarEnabled ? '<button type="button" class="csv-button" id="download-positions">Скачать CSV ↓</button>' : ''}${downloads.length ? `<div class="ranking-downloads">${downloads.map(linkHTML).join('')}</div>` : ''}</div>
       ${controls}
       <div class="mobile-engine" role="group" aria-label="Поисковик в таблице">${M.ENGINES.map(engine => `<button type="button" data-engine="${engine}" aria-pressed="${state.engine === engine}">${engineLabelHTML(engine,dashboard)}</button>`).join('')}</div>
       ${dashboard ? '' : '<p class="table-scroll-hint">Проведите по таблице влево, чтобы увидеть текущие позиции.</p>'}
@@ -283,7 +284,7 @@
     if (!$('query-rows')) return;
     const archive = report.archive, allRows = archive ? archive.rows : view.rows;
     const filtered = M.filterRows(allRows,state.filters,report.rankings?.cohorts), visible = filtered.slice(0,state.limit);
-    const dashboard = !archive && state.month >= '2026-12';
+    const dashboard = !archive && (report.calendarEnabled || state.month >= '2026-12');
     const gap = dashboard ? '<td class="rank-engine-gap" aria-hidden="true"></td>' : '';
     for (const engine of M.ENGINES) for (const column of positionColumns[engine]) {
       const element = $(`rank-share-${engine}-${column.key}`);
@@ -313,6 +314,10 @@
   }
   function resultsHTML() {
     view = M.rankingsView(report.rankings);
+    if (report.calendarEnabled) {
+      const editorial = [...report.intro,...report.conclusions].map(detailParagraphsHTML).join('');
+      return window.MonthlyReport.render(report,view,view ? queryTableHTML(true) : pendingHTML('results'),editorial);
+    }
     const introBody = report.intro.map(report.archive ? paragraphsHTML : detailParagraphsHTML).join('');
     let intro = introBody && !report.archive ? `<div class="results-intro">${introBody}</div>` : introBody;
     if (report.conclusions.length) intro += '<p class="archive-conclusion-title">Выводы</p>' + report.conclusions.map(paragraphsHTML).join('');
@@ -392,7 +397,19 @@
   }
   function render() {
     report = M.getReport(data,state.month); $('report-month').value = state.month;
-    if (renderedMonth !== state.month) { $('panel-results').innerHTML = resultsHTML(); $('panel-works').innerHTML = worksHTML(); renderedMonth = state.month; }
+    if (renderedMonth !== state.month) {
+      unbindMonthly?.();
+      const modern = Boolean(report.calendarEnabled);
+      $('heading-prefix').hidden = modern;
+      $('heading-tail').hidden = !modern;
+      $('report-client').textContent = modern ? data.project.name : `«${data.project.name}»`;
+      const plan = modern && report.plan?.length ? '<section class="month-panel next-plan"><h3>План на следующий месяц</h3><ul>' + report.plan.map(item => '<li><strong>'+esc(item.title)+'</strong>'+paragraphsHTML(item.text)+'</li>').join('')+'</ul></section>' : '';
+      $('works-label').textContent = plan ? 'Работы и план' : 'Работы';
+      $('panel-results').innerHTML = resultsHTML();
+      $('panel-works').innerHTML = worksHTML() + plan;
+      unbindMonthly = modern ? window.MonthlyReport.bind($('panel-results'),report.calendar) : null;
+      renderedMonth = state.month;
+    }
     for (const tab of tabs) { $('tab-' + tab).setAttribute('aria-selected',String(state.tab === tab)); $('tab-' + tab).tabIndex = state.tab === tab ? 0 : -1; $('panel-' + tab).hidden = state.tab !== tab; }
     $('work-count').hidden = !report.works.length; $('work-count').textContent = report.works.length;
     document.title = `Отчёт по продвижению сайта «${data.project.name}» — ${M.monthLabel(state.month)}`;
@@ -412,6 +429,16 @@
     });
   });
   document.addEventListener('click',event => {
+    if (event.target.closest('#download-positions') && view) {
+      const rows = M.filterRows(view.rows,state.filters,report.rankings?.cohorts);
+      const csv = window.MonthlyReport.csv(rows,positionColumns);
+      const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url; link.download = 'molekula-positions-' + state.month + '.csv';
+      document.body.append(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url),1500);
+      return;
+    }
     const work = event.target.closest('[data-work]'); if (work) { lastOpener = work; navigate({detail:work.dataset.work}); return; }
     if (event.target.closest('#jump-to-positions')) {
       const title = $('positions-title');

@@ -220,6 +220,9 @@
         for (const download of traffic.downloads || []) check(typeof download.label === 'string' && !!safeHref(download.url), `${label}: небезопасная выгрузка трафика.`);
       }
       check(Array.isArray(report.works), `${label}: отсутствует список работ.`);
+      if (report.plan !== undefined) check(Array.isArray(report.plan) && report.plan.every(item =>
+        typeof item?.title === 'string' && item.title.trim() && (item.text === undefined || typeof item.text === 'string')),
+        `${label}: у каждого пункта плана должен быть заголовок.`);
       check(new Set((report.works || []).map(w => w.id)).size === report.works?.length, `${label}: повторные работы.`);
       for (const work of report.works || []) {
         check(['id','title','summary','result'].every(k => typeof work[k] === 'string' && work[k].trim()), `${label}: неполная работа.`);
