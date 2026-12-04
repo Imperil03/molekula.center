@@ -11,12 +11,16 @@
   const engines = {yandex:'Яндекс',google:'Google',other:'Другие',visits:'Все поисковики'};
   const monthNames = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
   const monthsDative = ['январю','февралю','марту','апрелю','маю','июню','июлю','августу','сентябрю','октябрю','ноябрю','декабрю'];
+  const monthsPrepositional = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
   const dateText = d => Number(d.slice(8)) + ' ' + monthNames[Number(d.slice(5,7)) - 1];
-  const shortDate = d => d.slice(8) + '.' + d.slice(5,7);
+  function comparisonMonth(date, current, names) {
+    const year = date.slice(0,4);
+    return names[Number(date.slice(5,7))-1] + (year===current.slice(0,4) ? '' : ' '+year+' года');
+  }
   const periodName = p => p.from === p.to ? dateText(p.to) : Number(p.from.slice(8)) + '–' + dateText(p.to);
   const word = (n,one,few,many) => n % 100 >= 11 && n % 100 <= 14 ? many : n % 10 === 1 ? one : n % 10 >= 2 && n % 10 <= 4 ? few : many;
   const visits = n => number(n) + ' ' + word(n,'визит','визита','визитов');
-  const compareLabel = data => data.complete ? 'к ' + monthsDative[Number(data.previous.from.slice(5,7))-1] : 'к ' + periodName(data.previous);
+  const compareLabel = data => data.complete ? 'к '+comparisonMonth(data.previous.from,data.current.from,monthsDative) : 'к '+periodName(data.previous);
 
   function rankValues(view, rows, engine, top = 10) {
     const counts = {};
@@ -61,14 +65,15 @@
       const prior=data.complete ? compareLabel(data)+' · '+number(data.previous.visits) : visits(data.previous.visits)+' за '+periodName(data.previous);
       const july=data.series[0].visits, since=percentChange(data.current.visits,july);
       const movement=change===null ? '' : `<span class="${tone(change)}">${change>0?'↑ ':change<0?'↓ ':''}${number(Math.abs(change))}%</span> `;
-      const baseline=data.complete ? `К июлю ${since===null?'':`<b class="${tone(since)}">${signed(since)}%</b>`} · ${number(july)}` : '';
+      const baseline=data.complete ? `К ${comparisonMonth(data.series[0].from,data.current.from,monthsDative)} ${since===null?'':`<b class="${tone(since)}">${signed(since)}%</b>`} · ${number(july)}` : '';
       items.push(kpi('Визиты из поиска',number(data.current.visits),'',movement+'<span class="muted">'+prior+'</span>',baseline));
     }
     if (view) for (const e of M.ENGINES) {
       const ranks=rankValues(view,view.rows,e);
+      const currentDate=M.snapshotDate(view.after,e);
       const change=ranks.change === null ? '' : changeMarkup(ranks.change,' '+queries(ranks.change))+
-        ` <span class="muted">к ${shortDate(M.snapshotDate(view.before,e))} · ${number(ranks.prior)}</span>`;
-      const baseline=ranks.startMeasured ? `На ${shortDate(M.snapshotDate(view.start,e))} в топ-10 <b>${number(ranks.start)}</b>` : '';
+        ` <span class="muted">к ${comparisonMonth(M.snapshotDate(view.before,e),currentDate,monthsDative)} · ${number(ranks.prior)}</span>`;
+      const baseline=ranks.startMeasured ? `В ${comparisonMonth(M.snapshotDate(view.start,e),currentDate,monthsPrepositional)} — <b>${number(ranks.start)} ${queries(ranks.start)}</b>` : '';
       items.push(kpi(engineDot(e)+engines[e]+' · топ-10',ranks.count===null?'—':number(ranks.count),'из '+view.rows.length,change,baseline));
     }
     return `<div class="kpis">${items.join('')}</div>`;
@@ -84,7 +89,8 @@
     return `<article class="card panel"><div class="section-head"><div><h2>Динамика поискового трафика</h2><p>Визиты по месяцам</p></div>
       <div class="controls" id="chart-period" role="group" aria-label="Период графика">${periods}</div></div>
       <div class="controls" id="chart-series" role="group" aria-label="Данные графика">${choice('series','total','Все',true)}${choice('series','split','По поисковикам',false)}</div>
-      <svg id="traffic-chart" class="chart" viewBox="0 0 600 215" role="img" aria-label="Поисковые визиты по месяцам"></svg>
+      <div class="traffic-plot"><svg id="traffic-chart" class="chart" viewBox="0 0 600 215" role="group" aria-label="Поисковые визиты по месяцам"></svg>
+      <div id="traffic-tooltip" class="traffic-tooltip" role="tooltip" hidden></div></div>
       <div id="chart-legend" class="legend"></div><p class="chart-note">${chartNote(data)}</p></article>`;
   }
   function chartNote(data) {
@@ -137,7 +143,9 @@
       if (plotted.length>1) parts.push(`<polyline points="${coords}" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
       points.forEach((p,i)=>{
         const label=periodName(p)+' · '+name+' — '+visits(p[k]);
-        parts.push(`<circle class="chart-point" cx="${x(i)}" cy="${y(p[k])}" r="4" fill="white" stroke="${color}" stroke-width="2" tabindex="0" aria-label="${esc(label)}"><title>${esc(label)}</title></circle>`);
+        parts.push(`<g class="chart-target" data-period="${p.from}" tabindex="0" role="img" aria-label="${esc(label)}">
+          <circle cx="${x(i)}" cy="${y(p[k])}" r="12" fill="transparent"/>
+          <circle class="chart-point" cx="${x(i)}" cy="${y(p[k])}" r="4" fill="white" stroke="${color}" stroke-width="2"/></g>`);
       });
       parts.push(`<text class="last" x="${x(last)-3}" y="${labelYs[idx]}" text-anchor="end">${number(points[last][k])}</text>`);
     });
@@ -172,9 +180,9 @@
         <div class="bar" role="img" aria-label="${esc(bands.map((b,i)=>b+' — '+counts[i]).join(', '))}">${bar}</div><div class="dist-metrics">${metrics}</div></div>`;
     });
     const legend=bands.slice(0,unknown?5:4).map((b,i)=>`<span><i class="swatch c${i+1}"></i>${b}</span>`).join('');
-    return `<article class="card panel"><div class="section-head"><div><h2>Позиции сайта в поиске</h2><p>${number(view.rows.length)} ${queries(view.rows.length)} под наблюдением</p></div>
-      <button type="button" class="links-btn" id="jump-to-positions">К запросам ↓</button></div><div class="distribution">${rows.join('')}<div class="dist-legend">${legend}</div>
-      ${view.before?'<p class="chart-note">Изменения к предыдущему замеру. Топ-10 включает топ-3.</p>':''}</div></article>`;
+    return `<article class="card panel"><div class="section-head"><h2>Позиции сайта в поиске</h2></div>
+      <div class="distribution">${rows.join('')}<div class="dist-legend">${legend}</div>
+      ${view.before?'<p class="chart-note">Изменения к предыдущему месяцу. Топ-10 включает топ-3.</p>':''}</div></article>`;
   }
   function directions(view,groups) {
     const byId=new Map(view.rows.map(r=>[r.id,r]));
@@ -196,38 +204,61 @@
   }
 
   function landingPanel(data) {
-    const compare=data.complete?('К '+monthsDative[Number(data.previous.from.slice(5,7))-1]):'Изменение';
+    const compare=data.complete ? 'К '+monthsDative[Number(data.previous.from.slice(5,7))-1] : 'Изменение';
     return `<article class="card panel landing-card"><div class="section-head"><div><h2>На какие страницы переходят из поиска</h2></div></div>
-      <div class="page-controls"><div class="controls" id="page-filter" role="group" aria-label="Группа страниц">
-      ${choice('pagefilter','all','Все страницы',true)}${choice('pagefilter','created','Новые',false)}${choice('pagefilter','updated','Обновлённые',false)}</div>
-      <select id="page-sort" aria-label="Сортировка страниц"><option value="visits">По визитам</option><option value="change">По приросту</option></select></div>
+      <div class="page-controls"><span class="landing-scope">Все страницы <span class="muted">· Топ-10 по визитам</span></span>
+      <select id="page-sort" aria-label="Сортировка десяти самых посещаемых страниц"><option value="visits">По визитам</option><option value="change">По приросту</option></select></div>
       <div class="table-scroll"><table class="landing-table"><thead><tr><th scope="col">Страница</th><th class="right" scope="col">Визиты</th>
-      <th class="right" scope="col" title="Изменение относительно ${periodName(data.previous)}">${compare}</th></tr></thead><tbody id="landing-rows"></tbody></table></div>
-      <div class="landing-footer"><span class="small" id="landing-count" role="status"></span><button class="links-btn" type="button" id="landing-more">Показать все ↓</button></div></article>`;
+      <th class="right" scope="col" title="Изменение относительно ${periodName(data.previous)}">${compare}</th></tr></thead><tbody id="landing-rows"></tbody></table></div></article>`;
   }
-  function pageStats(data,kind) {
-    const selected=data.entries.filter(e=>e.kind===kind), active=selected.filter(e=>e.current>0).length;
-    const total=selected.reduce((s,e)=>s+e.current,0), previous=selected.reduce((s,e)=>s+e.previous,0);
-    const share=data.current.visits?total/data.current.visits*100:null, change=percentChange(total,previous);
-    const created=kind==='created';
-    const when=data.complete?M.monthLabel(data.current.from.slice(0,7),false).toLowerCase():periodName(data.current);
-    const comparison=data.complete?compareLabel(data)+' · '+number(previous):visits(previous)+' за '+periodName(data.previous);
-    return `<div class="created-main"><div><div class="small">Визиты из поиска за ${when}</div><strong class="created-total">${number(total)}</strong></div>
-      <div class="created-delta">${changeMarkup(change,'%')}<span class="small">${comparison}</span></div></div>
-      <div class="created-stats"><div><strong>${selected.length}</strong><span class="small">${created?'Страниц опубликовано':'Страниц обновлено'}</span></div>
-      <div><strong>${active} <span class="denom">из ${selected.length}</span></strong><span class="small">Получают трафик из поиска</span></div></div>
-      <div class="created-share"><div class="dist-head"><span>Доля всего поискового трафика</span><strong>${share===null?'—':formatShare(share)+'%'}</strong></div>
-      <div class="share-bar" aria-hidden="true"><span style="width:${share??0}%"></span></div><p class="small share-caption">${number(total)} из ${number(data.current.visits)} ${word(data.current.visits,'визита','визитов','визитов')}</p></div>
-      <button class="links-btn created-link" type="button" id="show-created">Посмотреть ${created?'новые':'обновлённые'} страницы →</button>`;
+  function landingRows(data,sort='visits') {
+    const byVisits=(a,b)=>b.current-a.current || a.title.localeCompare(b.title,'ru') || a.path.localeCompare(b.path);
+    const top=data.entries.filter(row=>row.path && row.current>0).sort(byVisits).slice(0,10);
+    if (sort==='change') top.sort((a,b)=>(b.current-b.previous)-(a.current-a.previous) || byVisits(a,b));
+    return top;
   }
-  function contentPanel(data) {
-    return `<article class="card panel created-card"><div class="section-head"><div><h2>Результаты работы со страницами</h2></div>
-      <div class="controls" role="group" aria-label="Результаты по типу страницы">${choice('content-kind','created','Новые',true)}${choice('content-kind','updated','Обновлённые',false)}</div></div>
-      <div id="content-stats">${pageStats(data,'created')}</div></article>`;
+  function startingCohort(view) {
+    if (!view?.start || !view.after || view.start.date===view.after.date) return null;
+    const measured=o=>o.status==='found' || (o.status==='not_found' && (o.depth==null || o.depth>=10));
+    const inTop=o=>o.status==='found' && o.value>=1 && o.value<=10;
+    const cohort=view.start.rows.filter(row=>M.ENGINES.every(e=>measured(M.observation(view.start,row,e))));
+    if (!cohort.length) return null;
+    const after=new Map(view.after.rows.map(row=>[row.id,row]));
+    const engines=M.ENGINES.map(engine=>{
+      const same=M.sameSettings(view.start,view.after,engine);
+      let initial=0, current=0, checked=0;
+      for (const original of cohort) {
+        if (inTop(M.observation(view.start,original,engine))) initial++;
+        const row=after.get(original.id);
+        if (!same || !row || M.normalize(row.query)!==M.normalize(original.query)) continue;
+        const observation=M.observation(view.after,row,engine);
+        if (measured(observation)) {
+          checked++;
+          if (inTop(observation)) current++;
+        }
+      }
+      return {engine,initial,current:checked===cohort.length?current:null,checked,same};
+    });
+    return {total:cohort.length,engines};
   }
-  function landingRows(data,filter,sort) {
-    return data.entries.filter(e=>filter==='all' ? e.current || e.previous : e.kind===filter).slice().sort((a,b)=>
-      (sort==='change' ? (b.current-b.previous)-(a.current-a.previous) : 0) || b.current-a.current || a.title.localeCompare(b.title,'ru'));
+  function startingPanel(view) {
+    const cohort=startingCohort(view);
+    if (!cohort) return '';
+    const rows=cohort.engines.map(({engine,initial,current,checked,same})=>{
+      const start=M.snapshotDate(view.start,engine), end=M.snapshotDate(view.after,engine);
+      function bar(date,value,role) {
+        const month=M.monthLabel(date.slice(0,7),date.slice(0,4)!==end.slice(0,4));
+        const width=value===null?0:value/cohort.total*100;
+        return `<div class="cohort-period ${role}"><time datetime="${date}" title="${dateText(date)} ${date.slice(0,4)}">${month}</time>
+          <span class="cohort-track" aria-hidden="true"><i style="width:${width}%"></i></span><strong>${value===null?'—':number(value)}</strong></div>`;
+      }
+      const delta=current===null?'':changeMarkup(current-initial,' '+queries(current-initial));
+      const incomplete=current===null?`<p class="small">${same?'Проверено '+checked+' из '+cohort.total+' запросов.':'Нет сопоставимого замера.'}</p>`:'';
+      return `<div class="cohort-engine cohort-${engine}"><div class="dist-head"><span>${engineDot(engine)} ${engines[engine]} · топ-10</span>${delta}</div>
+        ${bar(start,initial,'baseline')}${bar(end,current,'latest')}${incomplete}</div>`;
+    }).join('');
+    return `<article class="card panel cohort-card"><div class="section-head"><div><h2>Позиции с начала продвижения</h2>
+      <p>Сравнение по одной и той же группе из ${number(cohort.total)} ${word(cohort.total,'запроса','запросов','запросов')}.</p></div></div>${rows}</article>`;
   }
   function render(report,view,queryHTML,editorial='') {
     const data=report.calendar;
@@ -237,44 +268,74 @@
       intro='<p>'+esc(text).replace(/(на )(\d+(?:,\d+)?%)/,'$1<strong>$2</strong>')+'</p>';
     }
     const heading=`<div class="summary result-summary"><div><h2>Итоги ${monthNames[Number(report.month.slice(5))-1]}</h2>${intro}</div></div>`;
+    const highlights=(data?landingPanel(data):'')+startingPanel(view);
     return `<div class="month-report">${heading}${cards(data,view)}
       ${data||view?`<div class="two">${data?chartPanel(data):''}${view?positionSummary(view):''}</div>`:''}
       ${view && report.directionGroups?.length?directions(view,report.directionGroups):''}
-      ${data?`<div class="split pages-grid">${landingPanel(data)}${contentPanel(data)}</div>`:''}${queryHTML}</div>`;
+      ${highlights?`<div class="split pages-grid">${highlights}</div>`:''}${queryHTML}</div>`;
   }
   function bind(panel,data) {
     if (!data) return;
     const find=id=>panel.querySelector('#'+id);
-    let range=6, series='total', filter='all', kind='created', allPages=false;
+    const svg=find('traffic-chart'), tooltip=find('traffic-tooltip');
+    const doc=panel.ownerDocument;
+    const periods=new Map(data.series.map(p=>[p.from,p]));
+    let range=6, series='total', activePoint=null;
+
+    function hideTooltip() {
+      tooltip.hidden=true;
+      if (activePoint) activePoint.removeAttribute('aria-describedby');
+      activePoint=null;
+    }
+    function showPoint(target) {
+      const point=target.closest('.chart-target');
+      if (!point || !svg.contains(point)) return;
+      const period=periods.get(point.dataset.period);
+      if (!period) return;
+      const partial=!data.complete && period.from===data.current.from;
+      const label=partial ? periodName(period)+' '+period.to.slice(0,4) : M.monthLabel(period.from.slice(0,7));
+      const keys=series==='total'?['visits']:M.ENGINES;
+      hideTooltip();
+      tooltip.innerHTML=`<strong>${esc(label)}</strong>`+keys.map(k=>`<span><i style="background:${palette[k]}"></i>${k==='visits'?'Из поиска':engines[k]} <b>${visits(period[k])}</b></span>`).join('');
+      tooltip.hidden=false;
+      const frame=svg.parentElement.getBoundingClientRect(), dot=point.querySelector('.chart-point').getBoundingClientRect();
+      const middle=dot.left+dot.width/2-frame.left;
+      const left=Math.max(0,Math.min(frame.width-tooltip.offsetWidth,middle-tooltip.offsetWidth/2));
+      const top=dot.top-frame.top-tooltip.offsetHeight-8;
+      tooltip.style.left=left+'px';
+      tooltip.style.top=(top>=0?top:dot.bottom-frame.top+8)+'px';
+      activePoint=point;
+      point.setAttribute('aria-describedby',tooltip.id);
+    }
+    function enter(event) { showPoint(event.target); }
+    function depart(event) {
+      const next=event.relatedTarget;
+      if (!next?.closest || !svg.contains(next) || !next.closest('.chart-target')) hideTooltip();
+    }
+    function dismissOutside(event) {
+      if (activePoint && !activePoint.contains(event.target)) hideTooltip();
+    }
+    function escape(event) { if(event.key==='Escape') hideTooltip(); }
     function activate(selector,key,value) {
       for (const button of panel.querySelectorAll(selector)) {
         const active=button.dataset[key]===String(value);
-        button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active));
+        button.classList.toggle('active',active);
+        button.setAttribute('aria-pressed',String(active));
       }
     }
-    function paintChart() { drawChart(find('traffic-chart'),find('chart-legend'),data,range,series); }
+    function paintChart() {
+      hideTooltip();
+      drawChart(svg,find('chart-legend'),data,range,series);
+    }
     function paintPages() {
-      const rows=landingRows(data,filter,find('page-sort').value), visible=allPages?rows:rows.slice(0,5);
+      const rows=landingRows(data,find('page-sort').value);
       const max=Math.max(1,...rows.map(row=>row.current));
-      find('landing-rows').innerHTML=visible.map(row=>{
+      find('landing-rows').innerHTML=rows.map(row=>{
         const title=esc(row.title), d=row.current-row.previous;
-        const name=row.path && !row.retired?`<a class="landing-name" href="${esc('https://molekula.center'+row.path)}" target="_blank" rel="noopener noreferrer">${title}</a>`:`<span class="landing-name">${title}</span>`;
+        const name=row.retired?`<span class="landing-name">${title}</span>`:`<a class="landing-name" href="${esc('https://molekula.center'+row.path)}" target="_blank" rel="noopener noreferrer">${title}</a>`;
         return `<tr><td>${name}<div class="landing-mini" aria-hidden="true"><span style="width:${row.current/max*100}%"></span></div></td>
           <td class="right"><b>${number(row.current)}</b></td><td class="right ${tone(d)}" title="${visits(row.previous)} за ${periodName(data.previous)}">${signed(d)}</td></tr>`;
-      }).join('') || '<tr><td colspan="3">Нет страниц за этот период.</td></tr>';
-      find('landing-count').textContent=`Показано ${visible.length} из ${rows.length}`;
-      const more=find('landing-more');more.hidden=rows.length<=5;
-      more.textContent=allPages?'Свернуть ↑':'Показать все ↓';more.setAttribute('aria-expanded',String(allPages));
-    }
-    function selectKind(value) {
-      kind=value;
-      activate('[data-content-kind]','contentKind',kind);
-      find('content-stats').innerHTML=pageStats(data,kind);
-    }
-    function selectFilter(value) {
-      filter=value;allPages=false;activate('[data-pagefilter]','pagefilter',filter);
-      if (filter!=='all') selectKind(filter);
-      paintPages();
+      }).join('') || '<tr><td colspan="3">За этот период переходов из поиска не было.</td></tr>';
     }
     function onClick(event) {
       const button=event.target.closest('button');
@@ -282,19 +343,18 @@
       const {dataset}=button;
       if (dataset.range!==undefined) {range=Number(dataset.range);activate('[data-range]','range',range);paintChart();}
       else if (dataset.series) {series=dataset.series;activate('[data-series]','series',series);paintChart();}
-      else if (dataset.pagefilter) selectFilter(dataset.pagefilter);
-      else if (dataset.contentKind) selectKind(dataset.contentKind);
-      else if (button.id==='landing-more') {allPages=!allPages;paintPages();}
-      else if (button.id==='show-created') {
-        selectFilter(kind);
-        const target=panel.querySelector('.landing-card');
-        target.scrollIntoView({block:'start'}); find('page-filter').querySelector('[aria-pressed=true]').focus({preventScroll:true});
-      }
     }
-    panel.addEventListener('click',onClick);
-    find('page-sort').onchange=()=>{allPages=false;paintPages();};
+    const controller=new AbortController();
+    const options={signal:controller.signal};
+    panel.addEventListener('click',onClick,options);
+    find('page-sort').addEventListener('change',paintPages,options);
+    for (const event of ['pointerover','focusin','click']) svg.addEventListener(event,enter,options);
+    for (const event of ['pointerout','focusout']) svg.addEventListener(event,depart,options);
+    doc.addEventListener('pointerdown',dismissOutside,options);
+    doc.addEventListener('keydown',escape,options);
+    doc.defaultView.addEventListener('resize',hideTooltip,options);
     paintChart();paintPages();
-    return ()=>panel.removeEventListener('click',onClick);
+    return ()=>controller.abort();
   }
   function works(report,paragraphsHTML) {
     const groups=new Map();
@@ -320,18 +380,5 @@
       ${report.plan.map((item,i)=>`<div class="plan-row"><span class="small">${String(i+1).padStart(2,'0')}</span><strong>${esc(item.title)}</strong><div>${paragraphsHTML(item.text)}</div></div>`).join('')}</article>`:'';
     return heading+overview+list+plan;
   }
-  function csv(rows,columns) {
-    const safeCell = raw => {
-      const value = String(raw ?? '');
-      return '"'+(/^[=+@\t\r-]/.test(value)?"'":'')+value.replaceAll('"','""')+'"';
-    };
-    const header=['Запрос',...M.ENGINES.flatMap(e=>columns[e].map(c=>engines[e]+' '+shortDate(c.date)+'.'+c.date.slice(0,4)))];
-    const lines=rows.map(row=>[row.query,...M.ENGINES.flatMap(e=>columns[e].map(c=>{
-      const o=row[e].observations[c.role];
-      if(o.status==='error')return 'Ошибка замера';
-      return o.status==='found'?o.value:101;
-    }))]);
-    return '\uFEFF'+[header,...lines].map(line=>line.map(safeCell).join(';')).join('\r\n')+'\r\n';
-  }
-  return {render,bind,works,csv,landingRows,summary,rankValues};
+  return {render,bind,works,landingRows,summary,rankValues,startingCohort};
 });

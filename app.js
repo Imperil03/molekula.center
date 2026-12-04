@@ -236,19 +236,27 @@
     positionColumns = Object.fromEntries(M.ENGINES.map(engine => [engine, archive ? archive.dates[engine].map((d,i,dates) => ({...d,key:i,role:i === dates.length - 1 ? 'after' : i === 0 ? 'start' : 'before'})) :
       ['start','before','after'].filter(role => view[role] && (role !== 'start' || M.snapshotDate(view.start,engine) !== M.snapshotDate(view.after,engine))).map(role => ({key:role,role,date:M.snapshotDate(view[role],engine)}))]));
     const counts = Object.fromEntries(M.ENGINES.map(e => [e,positionColumns[e].length]));
+    const separateChanges = Boolean(report.calendarEnabled && view?.before);
     const selected = M.filterRows(rows,state.filters,report.rankings?.cohorts,report.directionGroups);
     const heading = engine => positionColumns[engine].map((column,i) => {
       const share = archive ? null : M.topShare(selected,engine,column.key), shareId = `rank-share-${engine}-${column.key}`;
       const metric = archive ? '' : `<span class="rank-header-share"><span class="rank-header-range" aria-hidden="true">1–10</span><span id="${shareId}" class="rank-header-percent" aria-label="${topShareLabel(share)}" title="${topShareLabel(share)}">${topShareText(share)}</span></span>`;
-      return `<th id="rank-${engine}-${column.key}" scope="col" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}" aria-label="${dateLabel(column.date)}"${archive ? '' : ` aria-describedby="${shareId}"`}><time datetime="${column.date}" aria-label="${dateLabel(column.date)}"><span class="rank-date-full">${dateLabel(column.date)}</span><span class="rank-date-short" aria-hidden="true">${dateLabel(column.date).slice(0,5)}</span></time>${metric}</th>`;
+      const month=M.monthLabel(column.date.slice(0,7),false);
+      const otherYear=column.date.slice(0,4)!==state.month.slice(0,4);
+      const full=report.calendarEnabled ? month+(otherYear?' '+column.date.slice(0,4):'') : dateLabel(column.date);
+      const short=report.calendarEnabled ? month.slice(0,3)+(otherYear?' '+column.date.slice(2,4):'') : dateLabel(column.date).slice(0,5);
+      const exact=report.calendarEnabled ? new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(column.date+'T12:00:00Z')) : dateLabel(column.date);
+      return `<th id="rank-${engine}-${column.key}" scope="col" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}" aria-label="${exact}"${archive ? '' : ` aria-describedby="${shareId}"`}><time datetime="${column.date}" aria-label="${exact}"${report.calendarEnabled?` title="Замер ${exact}"`:''}><span class="rank-date-full">${full}</span><span class="rank-date-short" aria-hidden="true">${short}</span></time>${metric}</th>`;
     }).join('');
-    const rankColumns = engine => positionColumns[engine].map(() => `<col class="rank-col engine-${engine}">`).join('');
+    const rankColumns = engine => positionColumns[engine].map(() => `<col class="rank-col engine-${engine}">`).join('')+
+      (separateChanges?`<col class="rank-change-col engine-${engine}">`:'');
+    const changeHeading = engine => separateChanges ? `<th id="rank-${engine}-change" class="engine-${engine} rank-change-heading" scope="col" title="Изменение позиции к предыдущему месяцу" aria-label="Изменение позиции к предыдущему месяцу"><span class="rank-change-full">Изменение</span><span class="rank-change-short" aria-hidden="true">±</span></th>` : '';
     const columns = dashboard
       ? `<colgroup><col class="query-col"></colgroup>
          ${M.ENGINES.map(engine => `<colgroup class="engine-${engine}">${rankColumns(engine)}</colgroup>`)
            .join('<colgroup class="rank-engine-gap"><col></colgroup>')}`
       : `<colgroup><col class="query-col">${M.ENGINES.map(rankColumns).join('')}</colgroup>`;
-    const engineTitles = M.ENGINES.map(engine => `<th id="engine-${engine}" colspan="${counts[engine]}" scope="colgroup" class="engine-${engine} engine-title engine-start">${engineLabelHTML(engine,dashboard)}</th>`)
+    const engineTitles = M.ENGINES.map(engine => `<th id="engine-${engine}" colspan="${counts[engine]+Number(separateChanges)}" scope="colgroup" class="engine-${engine} engine-title engine-start">${engineLabelHTML(engine,dashboard)}</th>`)
       .join(dashboard ? '<td class="rank-engine-gap" rowspan="2" aria-hidden="true"></td>' : '');
     const cohorts = report.rankings?.cohorts || [], downloads = report.rankings?.downloads || [];
     if (report.calendarEnabled) {
@@ -258,8 +266,7 @@
       const preset=cohorts.length?`<select id="cohort-filter" aria-label="Выборка запросов">${options([['all','Все '+rows.length+' запросов'],...cohorts.filter(c=>c.id!=='all').map(c=>[c.id,c.label])],state.filters.cohort)}</select>`:'';
       const trend=view.before?`<select id="trend-filter" aria-label="Динамика за месяц">${options([['all','Все изменения'],['up','Рост'],['down','Снижение'],['same','Без изменений']],state.filters.trend)}</select>`:'';
       return `<article class="card panel wide jump" id="positions" aria-labelledby="positions-title">
-        <div class="section-head"><div><h2 id="positions-title" tabindex="-1">Позиции поисковых запросов</h2></div>
-        <button type="button" id="download-positions" aria-label="Скачать CSV">↓ CSV</button></div>
+        <div class="section-head"><h2 id="positions-title" tabindex="-1">Позиции поисковых запросов</h2></div>
         <form class="filterbar" id="query-filters" role="search" aria-label="Фильтры запросов">
           <input id="query-search" type="search" aria-label="Найти запрос" placeholder="Найти запрос…" value="${esc(state.filters.search)}">
           <select id="direction-filter" aria-label="Направление"><option value="">Все направления</option>
@@ -268,11 +275,11 @@
           ${trend}${preset}<button type="reset" id="reset-query-filters">Сбросить</button></form>
         <div class="controls mobile-engine" role="group" aria-label="Поисковик в таблице">${engines}</div>
         <div class="table-scroll" id="positions-wrap" data-engine="${state.engine}" role="region" tabindex="0" aria-label="Позиции запросов">
-          <table class="rank-table snapshot-positions"><caption class="sr-only">Позиции запросов за ${esc(M.monthLabel(state.month).toLowerCase())}</caption>
-          ${columns}<thead><tr><th id="query-heading" rowspan="2" scope="col">Запрос</th>${engineTitles}</tr><tr>${M.ENGINES.map(heading).join('')}</tr></thead><tbody id="query-rows"></tbody></table></div>
+          <table class="rank-table snapshot-positions engine-blocks"><caption class="sr-only">Позиции запросов за ${esc(M.monthLabel(state.month).toLowerCase())}</caption>
+          ${columns}<thead><tr><th id="query-heading" rowspan="2" scope="col">Запрос</th>${engineTitles}</tr><tr>${M.ENGINES.map(e=>heading(e)+changeHeading(e)).join('')}</tr></thead><tbody id="query-rows"></tbody></table></div>
         <p id="query-empty" class="small" hidden>Запросы не найдены. Измените поиск или фильтры.</p>
         <div class="landing-footer"><span class="small" id="query-count" role="status" aria-live="polite"></span><button type="button" class="links-btn" id="show-more">Показать ещё 25 ↓</button></div>
-        ${downloads.length?'<div class="ranking-downloads">'+downloads.map(linkHTML).join('')+'</div>':''}</article>`;
+        </article>`;
     }
     const trends = [['all','Все изменения'],['up','Рост'],['down','Снижение'],['same','Без изменений']];
     if (state.month < '2026-11') trends.push(['new','Новые запросы']);
@@ -287,7 +294,7 @@
       : `<div class="table-filters">${filters}</div>${legend}`;
     const title = dashboard ? '<h3 id="positions-title" tabindex="-1">Позиции запросов</h3>' : '<h2>Позиции запросов</h2>';
     return `<section class="queries-card surface"${dashboard ? ' aria-labelledby="positions-title"' : ''}>
-      <div class="section-heading">${title}${report.calendarEnabled ? '<button type="button" class="csv-button" id="download-positions">Скачать CSV ↓</button>' : ''}${downloads.length ? `<div class="ranking-downloads">${downloads.map(linkHTML).join('')}</div>` : ''}</div>
+      <div class="section-heading">${title}${downloads.length ? `<div class="ranking-downloads">${downloads.map(linkHTML).join('')}</div>` : ''}</div>
       ${controls}
       <div class="mobile-engine" role="group" aria-label="Поисковик в таблице">${M.ENGINES.map(engine => `<button type="button" data-engine="${engine}" aria-pressed="${state.engine === engine}">${engineLabelHTML(engine,dashboard)}</button>`).join('')}</div>
       ${dashboard ? '' : '<p class="table-scroll-hint">Проведите по таблице влево, чтобы увидеть текущие позиции.</p>'}
@@ -302,6 +309,16 @@
       <p id="query-empty" class="query-empty" hidden>Запросы не найдены. Измените поиск или фильтры.</p>
       <div class="table-footer"><span id="query-count" role="status" aria-live="polite"></span><button type="button" class="button-secondary" id="show-more">Показать ещё 25</button></div>
     </section>`;
+  }
+  function monthlyChange(change) {
+    if (change && ['up','down'].includes(change.kind)) return deltaHTML(change);
+    if (change?.kind==='appeared' || change?.kind==='lost') {
+      const appeared=change.kind==='appeared';
+      const label=appeared?'Появился в проверенной выдаче':'В текущем замере сайт не найден';
+      return `<span class="delta ${appeared?'positive':'negative'}" title="${label}" aria-label="${label}"><span class="rank-state-full" aria-hidden="true">${appeared?'Появился':'↓'}</span><span class="rank-state-short" aria-hidden="true">${appeared?'↑':'↓'}</span></span>`;
+    }
+    const label=change?.kind==='same'?'Без изменений':'Нет сопоставимого замера';
+    return `<span class="rank-steady" title="${label}" aria-label="${label}">—</span>`;
   }
   function renderQueries() {
     if (!$('query-rows')) return;
@@ -324,8 +341,10 @@
         (change.kind === 'lost' && !dashboard) ||
         (change.kind === 'new' && state.month < '2026-11')
       );
-      const movement = showMovement ? `<span class="rank-movement">${deltaHTML(change)}</span>` : '';
-      return `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-${column.key}" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}">${rankCell(value,!!archive,row[engine].observations?.[column.role])}${movement}</td>`;
+      const inlineMovement = !report.calendarEnabled && showMovement ? `<span class="rank-movement">${deltaHTML(change)}</span>` : '';
+      const changeCell=report.calendarEnabled && view.before && column.role==='after'
+        ? `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-change" class="engine-${engine} rank-change-cell"><span class="rank-movement">${monthlyChange(change)}</span></td>` : '';
+      return `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-${column.key}" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}">${rankCell(value,!!archive,row[engine].observations?.[column.role])}${inlineMovement}</td>${changeCell}`;
     }).join('')).join(gap)}</tr>`).join('');
     $('positions-wrap').hidden = filtered.length === 0; $('query-empty').hidden = filtered.length !== 0;
     $('query-count').textContent = `Показано: ${visible.length} из ${filtered.length}${filtered.length === allRows.length ? '' : ` · всего ${allRows.length} запросов`}`; $('show-more').hidden = state.limit >= filtered.length;
@@ -458,17 +477,6 @@
     });
   });
   document.addEventListener('click',event => {
-    if (event.target.closest('#download-positions') && view) {
-      const rows = M.filterRows(view.rows,state.filters,report.rankings?.cohorts,report.directionGroups);
-      const csv = window.MonthlyReport.csv(rows,positionColumns);
-      const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-      const link = document.createElement('a');
-      link.href = url; link.download = 'molekula-positions-' + state.month + '.csv';
-      document.body.append(link); link.click(); link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url),1500);
-      return;
-    }
-    const work = event.target.closest('[data-work]'); if (work) { lastOpener = work; navigate({detail:work.dataset.work}); return; }
     const groupLink=event.target.closest('[data-direction-group]');
     if (groupLink) {
       state.filters={...defaultFilters(),direction:'section:'+groupLink.dataset.directionGroup};
