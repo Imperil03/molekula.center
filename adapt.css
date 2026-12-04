@@ -1378,23 +1378,30 @@ dialog::backdrop {
 .pages-grid > :only-child { grid-column: 1/-1; }
 .landing-scope { font-size: 13px; font-weight: 600; }
 .landing-scope .muted { font-weight: 400; }
-.cohort-engine + .cohort-engine { margin-top: 19px; padding-top: 15px; border-top: 1px solid var(--line); }
+.cohort-card .cohort-engine {
+  padding: 13px clamp(10px, 1.2vw, 16px);
+  border: 1px solid; border-inline-start-width: 3px; border-radius: 9px;
+}
+.cohort-card .cohort-yandex { background: #fcf8f3; border-color: #e8dacc; border-inline-start-color: var(--y); }
+.cohort-card .cohort-google { background: #f5f8fc; border-color: #dbe4ef; border-inline-start-color: var(--g); }
+.cohort-card .cohort-engine + .cohort-engine { margin-top: 12px; }
 .cohort-period { display: grid; grid-template-columns: minmax(62px,auto) 1fr 3ch; align-items: center; gap: 10px; font-size: 13px; margin-top: 8px; }
 .cohort-period time { color: var(--muted); }
 .cohort-period strong { text-align: right; }
 .cohort-track { display: block; height: 7px; background: #f0f2ef; border-radius: 6px; overflow: hidden; }
 .cohort-track i { display: block; height: 100%; background: #b7bfba; border-radius: inherit; }
+.cohort-yandex .cohort-track { background: #eee7dd; }
+.cohort-google .cohort-track { background: #e4eaf2; }
 .cohort-yandex .latest .cohort-track i { background: var(--y); }
 .cohort-google .latest .cohort-track i { background: var(--g); }
 @media screen and (min-width: 761px) {
   .pages-grid { align-items: stretch; }
   .cohort-card { display: flex; flex-direction: column; }
-  .cohort-card .section-head { margin-bottom: 4px; }
+  .cohort-card .section-head { margin-bottom: 12px; }
   .cohort-card .cohort-engine {
     flex: 1 0 auto; display: grid; grid-template-rows: auto 1fr 1fr;
     gap: 10px; padding-block: clamp(14px, 1.4vw, 22px);
   }
-  .cohort-card .cohort-engine + .cohort-engine { margin-top: 0; }
   .cohort-engine .dist-head { margin-bottom: 0; }
   .cohort-engine .cohort-period {
     align-self: center; grid-template-columns: 1fr auto;
