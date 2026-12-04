@@ -363,22 +363,17 @@
       if (!groups.has(group)) groups.set(group,[]);
       groups.get(group).push({work,i});
     });
-    const count=report.works.length, published=report.calendar?.published;
-    const redirects=report.works.filter(w=>Number.isInteger(w.redirectCount));
-    const stats=[];
-    if (published) stats.push(['Новые страницы',published.created,'опубликовано'],['Страницы услуг',published.updated,'обновлено']);
-    if (redirects.length) stats.push(['Старые адреса',redirects.reduce((n,w)=>n+w.redirectCount,0),'исправлено']);
-    const heading=`<div class="summary"><div><h2>Работы за ${monthNames[Number(report.month.slice(5))-1]}</h2></div>
+    const count=report.works.length;
+    const heading=`<div class="summary"><div><h2>Работы за ${M.monthLabel(report.month,false).toLowerCase()}</h2></div>
       <div class="summary-right"><div><span class="dot"></span>${count} ${word(count,'выполненная задача','выполненные задачи','выполненных задач')}</div></div></div>`;
-    const overview=stats.length?`<div class="work-overview">${stats.map(([label,n,note])=>`<article class="card work-stat"><div class="small">${label}</div><strong>${number(n)}</strong><div class="small">${note}</div></article>`).join('')}</div>`:'';
     const list=[...groups].map(([label,items])=>`<article class="card panel work-section"><div class="section-head"><div><h2>${esc(label)}</h2></div></div>
       ${items.map(({work,i})=>`<div class="work-row"><span class="work-no">${String(i+1).padStart(2,'0')}</span>
         <div><h3>${esc(work.title)}</h3><p>${esc(work.summary)}</p></div>
         <div class="why">${work.why?'<b>Для чего это нужно</b>'+paragraphsHTML(work.why):''}</div>
-        <button type="button" data-work="${esc(work.id)}" aria-label="Подробнее: ${esc(work.title)}">Подробнее →</button></div>`).join('')}</article>`).join('');
+        <button type="button" data-work="${esc(work.id)}" aria-haspopup="dialog" aria-controls="detail-dialog" aria-label="Подробнее: ${esc(work.title)}">Подробнее →</button></div>`).join('')}</article>`).join('');
     const plan=report.plan?.length?`<article class="card panel wide"><div class="section-head"><h2>План на следующий месяц</h2></div>
       ${report.plan.map((item,i)=>`<div class="plan-row"><span class="small">${String(i+1).padStart(2,'0')}</span><strong>${esc(item.title)}</strong><div>${paragraphsHTML(item.text)}</div></div>`).join('')}</article>`:'';
-    return heading+overview+list+plan;
+    return heading+list+plan;
   }
   return {render,bind,works,landingRows,summary,rankValues,startingCohort};
 });

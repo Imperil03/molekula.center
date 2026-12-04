@@ -476,6 +476,12 @@
       navigate({tab:tabs[next],detail:null},{focusTab:true});
     });
   });
+  $('panel-works').addEventListener('click',event => {
+    const opener = event.target.closest('button[data-work]');
+    if (!opener) return;
+    lastOpener = opener;
+    navigate({detail:opener.dataset.work});
+  });
   document.addEventListener('click',event => {
     const groupLink=event.target.closest('[data-direction-group]');
     if (groupLink) {
