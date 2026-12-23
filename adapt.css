@@ -1582,303 +1582,317 @@ dialog::backdrop {
 }
 }
 
-/* December 2026 only. The root class is removed when another report opens. */
-html.dec {
+/* Approved monthly template, enabled by project.monthlyLayoutFrom. */
+html.monthly-layout {
   --page:#f3f5fa; --ink:#16243f; --muted:#546581; --line:#e2e7f0;
   --accent:#5146c7; --positive:#03796c; --negative:#ac3844;
   --radius:16px; --shadow:0 4px 22px rgb(24 47 91 / 4%);
   --pad:32px; --mast:82px; --gutter:40px;
   font-size:16px; background:var(--page); scrollbar-gutter:auto;
 }
-.dec body {line-height:1.55;}
-.dec .report-shell {
+.monthly-layout body {line-height:1.55;}
+.monthly-layout .report-shell {
   display:grid; grid-template-columns:minmax(0,1fr) auto auto; grid-template-rows:var(--mast) auto auto;
   grid-template-areas:"title nav month" "main main main" "footer footer footer"; align-items:center;
   gap:0 42px;max-width:calc(1240px + var(--gutter)*2);padding:0 var(--gutter);margin:auto;
 }
-.dec .report-shell:before {position:absolute;z-index:-1;inset:0 0 auto;background:white;border-bottom:1px solid var(--line);height:var(--mast);content:""}
-.dec .report-header {display:contents}
-.dec .report-heading {grid-area:title}
-.dec .report-heading h1, .dec .report-heading h1 span {font-size:21px;font-weight:600;line-height:1.26;letter-spacing:-.035em;color:var(--ink)}
-.dec .report-heading h1 #report-client {color:var(--accent);font-weight:700;white-space:nowrap}
-.dec .report-nav {grid-area:nav;margin:0;background:none;border-bottom:none;height:100%}
-.dec .report-nav .tabs {height:100%;gap:26px;margin:0;align-items:stretch;border:0}
-.dec .tabs button[role=tab] {display:flex;align-items:center;justify-content:center;flex:auto;padding:0 4px;color:var(--muted);font-size:15px;font-weight:600;border:none;border-radius:0;min-height:0;background:none;transition:color .18s}
-.dec .tabs button[aria-selected=true], .dec .tabs button[role=tab]:hover {color:var(--accent);background:none}
-.dec .tabs button[aria-selected=true]:after {height:3px;bottom:-1px}
-.dec .tabs .tab-count {color:#606783;font-weight:500;font-size:13px;margin-left:7px}
-.dec .month-picker {grid-area:month;display:block;width:auto}
-.dec .month-picker label {display:none}
-.dec .month-picker .select-wrap {display:block;min-width:0;width:100%}
-.dec .month-picker select, .dec .queries-card .filter-field :is(input,select) {
+.monthly-layout .report-shell:before {position:absolute;z-index:-1;inset:0 0 auto;background:white;border-bottom:1px solid var(--line);height:var(--mast);content:""}
+.monthly-layout .report-header {display:contents}
+.monthly-layout .report-heading {grid-area:title}
+.monthly-layout .report-heading h1, .monthly-layout .report-heading h1 span {font-size:21px;font-weight:600;line-height:1.26;letter-spacing:-.035em;color:var(--ink)}
+.monthly-layout .report-heading h1 #report-client {color:var(--accent);font-weight:700;white-space:nowrap}
+.monthly-layout .report-nav {grid-area:nav;margin:0;background:none;border-bottom:none;height:100%}
+.monthly-layout .report-nav .tabs {height:100%;gap:26px;margin:0;align-items:stretch;border:0}
+.monthly-layout .tabs button[role=tab] {display:flex;align-items:center;justify-content:center;flex:auto;padding:0 4px;color:var(--muted);font-size:15px;font-weight:600;border:none;border-radius:0;min-height:0;background:none;transition:color .18s}
+.monthly-layout .tabs button[aria-selected=true], .monthly-layout .tabs button[role=tab]:hover {color:var(--accent);background:none}
+.monthly-layout .tabs button[aria-selected=true]:after {height:3px;bottom:-1px}
+.monthly-layout .tabs .tab-count {color:#606783;font-weight:500;font-size:13px;margin-left:7px}
+.monthly-layout .month-picker {grid-area:month;display:block;width:auto}
+.monthly-layout .month-picker label {display:none}
+.monthly-layout .month-picker .select-wrap {display:block;min-width:0;width:100%}
+.monthly-layout .month-picker select, .monthly-layout .queries-card .filter-field :is(input,select) {
   display:block;font-size:14px;font-weight:500;line-height:1.35;color:var(--ink);width:100%;height:44px;min-width:0;min-height:0;padding:0 38px;
   border:1px solid #cfd7e6;border-radius:9px;background:white;box-shadow:none;appearance:none;transition:border-color .2s;
 }
-.dec .month-picker select {font-weight:600;padding:0 35px 0 40px}
-.dec .select-wrap>svg, .dec .queries-card .select-wrap>svg {top:50%;right:12px;transform:translateY(-50%) rotate(90deg);width:18px;height:18px;color:var(--muted)}
-.dec .month-picker .select-wrap>svg {transform:translateY(-50%)}
-.dec .cal {display:block;position:absolute;left:13px;color:var(--accent);pointer-events:none;top:50%;transform:translateY(-50%)}
-.dec .month-picker select:hover, .dec .queries-card .filter-field :is(input,select):hover {border-color:#8d94ba}
-.dec #report-content {grid-area:main;min-width:0}
-.dec .report-footer {grid-area:footer;margin-top:32px}
-:where(html.dec) .dec-view {display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
-:where(html.dec) .dec-view h2, :where(html.dec) .dec-view .queries-card h2 {font-size:23px;line-height:1.3;letter-spacing:-.03em;font-weight:650;color:var(--ink)}
-:where(html.dec) .dec-view .report-line, :where(html.dec) .volume-heading, .dec .queries-card .section-heading {display:flex;align-items:center;justify-content:space-between;gap:16px}
-:where(html.dec) .dec-view .report-line {margin:32px 0 0}
-:where(html.dec) .dec-view .report-line h2 {font-size:31px;font-weight:700;line-height:1.34}
-:where(html.dec) #work-link {color:var(--accent);background:none;display:inline-flex;list-style:none;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;line-height:1.5;padding:7px 0;white-space:nowrap}
-:where(html.dec) #work-link:hover {text-decoration:underline;text-underline-offset:4px}
-:where(html.dec) .dec-view .paper, .dec .dec-view .queries-card {padding:28px var(--pad);background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin:0;min-width:0}
-.dec .review, .dec .traffic-reading {display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);align-items:center;gap:var(--pad)}
-:where(html.dec) .dec-view .editorial-copy {margin:0;font-size:16px;line-height:1.62;letter-spacing:-.01em;max-width:74ch;color:#283952;text-wrap:pretty}
-:where(html.dec) .dec-view .editorial-copy strong {color:var(--ink);font-weight:650;white-space:nowrap}
-:where(html.dec) .dec-view .editorial-copy+.editorial-copy {margin-top:16px}
-:where(html.dec) .dec-view .up {color:var(--positive)}
-:where(html.dec) .dec-view .down {color:var(--negative)}
-:where(html.dec) .dec-view .comp, :where(html.dec) .dec-view .interpretation {align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:var(--pad)}
-:where(html.dec) .comp-head, :where(html.dec) .pair-grid, :where(html.dec) .pair-label, :where(html.dec) .pair-values, :where(html.dec) .share-row, :where(html.dec) .comp-head>span+span {display:flex;align-items:center}
-:where(html.dec) .comp-head {justify-content:space-between;gap:10px;margin-bottom:14px;font-weight:600;letter-spacing:-.02em;font-size:18px}
-:where(html.dec) .comp-head>span+span {color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0;gap:6px}
-:where(html.dec) .comp-head svg {width:16px}
-:where(html.dec) .dec-view .engine-pair {--bar:#3770d6;--engine:#215dba;flex:1;display:flex;flex-direction:column;justify-content:center}
-:where(html.dec) .dec-view .engine-pair.yandex {--bar:#df6244;--engine:#b6371a;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-:where(html.dec) .engine-pair h3 {color:var(--engine);font-weight:650;font-size:18px;margin:0 0 5px;line-height:1.35}
-:where(html.dec) .pair-grid {gap:36px}
-:where(html.dec) .placement {min-width:0;flex:1}
-:where(html.dec) .pair-label {justify-content:space-between;font-size:14px;line-height:1.55;font-weight:500;color:#374762}
-:where(html.dec) .pair-label .up {font-weight:650;font-size:15px}
-:where(html.dec) .pair-values {gap:12px;font-size:19px;color:#5d6c85;line-height:1.3;margin:2px 0}
-:where(html.dec) .pair-values svg {width:20px;height:20px;stroke-width:1.55}
-:where(html.dec) .pair-values b {font-size:31px;font-weight:650;letter-spacing:-.025em;color:var(--ink)}
-:where(html.dec) .share-row {font-size:13px;color:var(--muted);font-weight:500;gap:10px;line-height:1.4}
-:where(html.dec) .share-track {flex:1;background:#ebeff6;overflow:hidden;height:6px;border-radius:3px}
-:where(html.dec) .share-track i {display:block;height:100%;background:var(--bar);border-radius:inherit}
-:where(html.dec) .sample {font-size:12.5px;color:var(--muted);margin-top:12px}
-:where(html.dec) .ranges {display:flex;gap:2px;border-radius:9px;background:#eef0f7;padding:4px}
-:where(html.dec) .ranges button {background:none;border:0;color:var(--muted);border-radius:6px;font-weight:600;font-size:13px;line-height:1.45;padding:8px 15px;transition:color .16s,background-color .16s}
-:where(html.dec) .ranges button:hover {color:var(--accent);background:#e3e4f5}
-:where(html.dec) .ranges button[aria-pressed=true] {color:var(--accent);background:white;box-shadow:0 1px 4px #21336616}
-:where(html.dec) .visits-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:23px 0 24px}
-:where(html.dec) .visits-source {padding-left:var(--pad);border-left:1px solid var(--line)}
-:where(html.dec) .visits-source:first-child {padding:0;border-left:none}
-:where(html.dec) .visits-source h3 {font-size:15px;font-weight:500;line-height:1.4;color:#304361;letter-spacing:-.012em}
-:where(html.dec) .visits-sum {display:flex;align-items:center;gap:16px;margin:5px 0 2px}
-:where(html.dec) .visits-sum b {font-size:36px;line-height:1.2;font-weight:650;letter-spacing:-.03em}
-:where(html.dec) .visits-sum span {font-size:16px;font-weight:600;letter-spacing:-.015em}
-:where(html.dec) .prior-visits {font-size:13px;line-height:1.5;color:var(--muted)}
-:where(html.dec) .dec-view .traffic-reading {border-top:1px solid var(--line);padding-top:24px}
-:where(html.dec) .dec-view .traffic-figure {margin:0;min-width:0;align-self:stretch;display:flex;flex-direction:column}
-:where(html.dec) .traffic-figure figcaption {font-size:17px;font-weight:600;letter-spacing:-.02em;margin:0 0 13px}
-:where(html.dec) .chart-area {flex:1;min-height:216px;position:relative}
-:where(html.dec) .week-canvas {position:absolute;inset:0;outline-offset:3px}
-:where(html.dec) .week-canvas svg {display:block;stroke:none;overflow:visible;cursor:crosshair}
-:where(html.dec) .week-canvas .rule {stroke:#e2e7f1;stroke-width:1}
-:where(html.dec) .week-canvas text {font-size:12px;fill:var(--muted);font-weight:500;font-family:inherit;stroke:none}
-:where(html.dec) .week-canvas .volume-fill {fill:url(#wash)}
-:where(html.dec) .week-canvas .volume-line {stroke:#5c54d7;stroke-width:2.4;stroke-linejoin:round;fill:none}
-:where(html.dec) .week-canvas .spot circle {fill:#fff;stroke:#5c54d7;stroke-width:2.1}
-:where(html.dec) .week-canvas .spot.low circle {fill:#a75821;stroke:#a75821}
-:where(html.dec) .week-canvas .spot.lit circle {fill:#5c54d7;stroke-width:3.4}
-:where(html.dec) .week-canvas text.end-count {font-weight:650;font-size:13px;fill:#5146bd}
-:where(html.dec) .week-canvas .break {fill:#f7bd7b;opacity:.18}
-:where(html.dec) .week-canvas .guide {stroke:#bb7541;stroke-width:1.2}
-:where(html.dec) .week-canvas .dip-tag {font-weight:600;fill:#945021}
-:where(html.dec) .week-canvas .dip-period {fill:#945021}
-:where(html.dec) .week-tip {position:absolute;pointer-events:none;padding:8px 12px;color:white;white-space:nowrap;background:#17233b;border-radius:7px;line-height:1.4;font-size:12px;font-weight:500;box-shadow:0 4px 12px #1928531a}
-:where(html.dec) .dec-view .interpretation .editorial-copy {font-size:15px;line-height:1.6}
-:where(html.dec) .dec-view .delivered {display:flex;align-items:center;gap:36px;padding-block:22px}
-:where(html.dec) .dec-view .delivered p {flex:1;max-width:none;font-size:15px;line-height:1.6}
-:where(html.dec) #work-link {gap:10px}
-:where(html.dec) #work-link svg {transition:transform .15s}
-:where(html.dec) #work-link:hover svg {transform:translateX(3px)}
-.dec .queries-card .rank-legend {gap:15px;display:flex;align-items:center;font-size:12px;margin:0;color:var(--muted)}
-.dec .queries-card .rank-legend>span:first-child {display:none}
-.dec .queries-card .table-filters {margin:21px 0 18px;display:grid;grid-template-columns:1.8fr 1fr;gap:18px;align-items:end}
-.dec .queries-card .filter-field {min-width:0;display:flex;flex-direction:column;gap:7px;position:relative}
-.dec .queries-card .filter-field label {font-size:13px;font-weight:600;color:#354562;line-height:1.4}
-.dec .queries-card .filter-field select {padding-left:15px}
-.dec .queries-card .search svg {color:var(--muted);position:absolute;left:13px;bottom:13px;pointer-events:none}
-.dec .queries-card .search input {padding-right:14px}
-.dec .queries-card .search input::placeholder {opacity:1;color:#637189}
-.dec .queries-card .table-scroll-hint {display:none}
-.dec #positions-wrap .snapshot-positions {width:100%;min-width:0;table-layout:fixed;font-size:14px}
-.dec .queries-card .snapshot-positions thead th.engine-title {padding:10px;font-size:16px;line-height:1.5;font-weight:600}
-.dec .snapshot-positions thead th {padding:11px 5px;line-height:1.4}
-.dec .snapshot-positions :is(.query-heading,.query-name) {padding:12px 16px;font-size:14px}
-.dec .snapshot-positions thead th time {margin:0;line-height:1.4;font-size:13px}
-.dec .rank-header-share {flex-direction:row;justify-content:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}
-.dec .rank-header-range {font-size:0}
-.dec .rank-header-range:after {content:'Топ-10';font-size:11px}
-.dec .snapshot-positions tbody td {padding:10px 4px}
-.dec .snapshot-positions td.current {position:relative;background:#f0faf8}
-.dec .snapshot-positions td.current .rank-value {display:inline-flex;width:32px;min-height:28px;border-radius:6px;min-width:0;padding:0;font-size:15px}
-.dec .snapshot-positions td.current .rank-movement {position:absolute;left:calc(50% + 20px);margin:0;top:50%;transform:translateY(-50%)}
-.dec .snapshot-positions .rank-movement .delta {font-size:11px;gap:2px}
-.dec .snapshot-positions .rank-movement .delta:not(:has(svg)) {font-size:0}
-.dec .snapshot-positions .rank-movement svg {width:12px;height:12px}
-.dec #query-rows tr:hover>:is(td,th) {background-color:#f0f2f6}
-.dec .queries-card .table-footer {font-size:14px}
+.monthly-layout .month-picker select {font-weight:600;padding:0 35px 0 40px}
+.monthly-layout .select-wrap>svg, .monthly-layout .queries-card .select-wrap>svg {top:50%;right:12px;transform:translateY(-50%) rotate(90deg);width:18px;height:18px;color:var(--muted)}
+.monthly-layout .month-picker .select-wrap>svg {transform:translateY(-50%)}
+.monthly-layout .cal {display:block;position:absolute;left:13px;color:var(--accent);pointer-events:none;top:50%;transform:translateY(-50%)}
+.monthly-layout .month-picker select:hover, .monthly-layout .queries-card .filter-field :is(input,select):hover {border-color:#8d94ba}
+.monthly-layout #report-content {grid-area:main;min-width:0}
+.monthly-layout .report-footer {grid-area:footer;margin-top:32px}
+:where(html.monthly-layout) .monthly-view {display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+:where(html.monthly-layout) .monthly-view h2, :where(html.monthly-layout) .monthly-view .queries-card h2 {font-size:23px;line-height:1.3;letter-spacing:-.03em;font-weight:650;color:var(--ink)}
+:where(html.monthly-layout) .monthly-view .report-line, :where(html.monthly-layout) .volume-heading, .monthly-layout .queries-card .section-heading {display:flex;align-items:center;justify-content:space-between;gap:16px}
+:where(html.monthly-layout) .monthly-view .report-line {margin:32px 0 0}
+:where(html.monthly-layout) .monthly-view .report-line h2 {font-size:31px;font-weight:700;line-height:1.34}
+:where(html.monthly-layout) #work-link {color:var(--accent);background:none;display:inline-flex;list-style:none;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;line-height:1.5;padding:7px 0;white-space:nowrap}
+:where(html.monthly-layout) #work-link:hover {text-decoration:underline;text-underline-offset:4px}
+:where(html.monthly-layout) .monthly-view .paper, .monthly-layout .monthly-view .queries-card {padding:28px var(--pad);background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin:0;min-width:0}
+.monthly-layout .review, .monthly-layout .traffic-reading {display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);align-items:center;gap:var(--pad)}
+:where(html.monthly-layout) .monthly-view .editorial-copy {margin:0;font-size:16px;line-height:1.62;letter-spacing:-.01em;max-width:74ch;color:#283952;text-wrap:pretty}
+:where(html.monthly-layout) .monthly-view .editorial-copy strong {color:var(--ink);font-weight:650;white-space:nowrap}
+:where(html.monthly-layout) .monthly-view .editorial-copy+.editorial-copy {margin-top:16px}
+:where(html.monthly-layout) .monthly-view .up {color:var(--positive)}
+:where(html.monthly-layout) .monthly-view .down {color:var(--negative)}
+:where(html.monthly-layout) .monthly-view .comp, :where(html.monthly-layout) .monthly-view .interpretation {align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:var(--pad)}
+:where(html.monthly-layout) .comp-head, :where(html.monthly-layout) .pair-grid, :where(html.monthly-layout) .pair-label, :where(html.monthly-layout) .pair-values, :where(html.monthly-layout) .share-row, :where(html.monthly-layout) .comp-head>span+span {display:flex;align-items:center}
+:where(html.monthly-layout) .comp-head {justify-content:space-between;gap:10px;margin-bottom:14px;font-weight:600;letter-spacing:-.02em;font-size:18px}
+:where(html.monthly-layout) .comp-head>span+span {color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0;gap:6px}
+:where(html.monthly-layout) .comp-head svg {width:16px}
+:where(html.monthly-layout) .monthly-view .engine-pair {--bar:#3770d6;--engine:#215dba;flex:1;display:flex;flex-direction:column;justify-content:center}
+:where(html.monthly-layout) .monthly-view .engine-pair.yandex {--bar:#df6244;--engine:#b6371a;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+:where(html.monthly-layout) .engine-pair h3 {color:var(--engine);font-weight:650;font-size:18px;margin:0 0 5px;line-height:1.35}
+:where(html.monthly-layout) .pair-grid {gap:36px}
+:where(html.monthly-layout) .placement {min-width:0;flex:1}
+:where(html.monthly-layout) .pair-label {justify-content:space-between;font-size:14px;line-height:1.55;font-weight:500;color:#374762}
+:where(html.monthly-layout) .pair-label .up {font-weight:650;font-size:15px}
+:where(html.monthly-layout) .pair-values {gap:12px;font-size:19px;color:#5d6c85;line-height:1.3;margin:2px 0}
+:where(html.monthly-layout) .pair-values svg {width:20px;height:20px;stroke-width:1.55}
+:where(html.monthly-layout) .pair-values b {font-size:31px;font-weight:650;letter-spacing:-.025em;color:var(--ink)}
+:where(html.monthly-layout) .share-row {font-size:13px;color:var(--muted);font-weight:500;gap:10px;line-height:1.4}
+:where(html.monthly-layout) .share-track {flex:1;background:#ebeff6;overflow:hidden;height:6px;border-radius:3px}
+:where(html.monthly-layout) .share-track i {display:block;height:100%;background:var(--bar);border-radius:inherit}
+:where(html.monthly-layout) .sample {font-size:12.5px;color:var(--muted);margin-top:12px}
+:where(html.monthly-layout) .ranges {display:flex;gap:2px;border-radius:9px;background:#eef0f7;padding:4px}
+:where(html.monthly-layout) .ranges button {background:none;border:0;color:var(--muted);border-radius:6px;font-weight:600;font-size:13px;line-height:1.45;padding:8px 15px;transition:color .16s,background-color .16s}
+:where(html.monthly-layout) .ranges button:hover {color:var(--accent);background:#e3e4f5}
+:where(html.monthly-layout) .ranges button[aria-pressed=true] {color:var(--accent);background:white;box-shadow:0 1px 4px #21336616}
+:where(html.monthly-layout) .visits-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:23px 0 24px}
+:where(html.monthly-layout) .visits-source {padding-left:var(--pad);border-left:1px solid var(--line)}
+:where(html.monthly-layout) .visits-source:first-child {padding:0;border-left:none}
+:where(html.monthly-layout) .visits-source h3 {font-size:15px;font-weight:500;line-height:1.4;color:#304361;letter-spacing:-.012em}
+:where(html.monthly-layout) .visits-sum {display:flex;align-items:center;gap:16px;margin:5px 0 2px}
+:where(html.monthly-layout) .visits-sum b {font-size:36px;line-height:1.2;font-weight:650;letter-spacing:-.03em}
+:where(html.monthly-layout) .visits-sum span {font-size:16px;font-weight:600;letter-spacing:-.015em}
+:where(html.monthly-layout) .prior-visits {font-size:13px;line-height:1.5;color:var(--muted)}
+:where(html.monthly-layout) .monthly-view .traffic-reading {border-top:1px solid var(--line);padding-top:24px}
+:where(html.monthly-layout) .monthly-view .traffic-figure {margin:0;min-width:0;align-self:stretch;display:flex;flex-direction:column}
+:where(html.monthly-layout) .traffic-figure figcaption {font-size:17px;font-weight:600;letter-spacing:-.02em;margin:0 0 13px}
+:where(html.monthly-layout) .chart-area {flex:1;min-height:216px;position:relative}
+:where(html.monthly-layout) .week-canvas {position:absolute;inset:0;outline-offset:3px}
+:where(html.monthly-layout) .week-canvas svg {display:block;stroke:none;overflow:visible;cursor:crosshair}
+:where(html.monthly-layout) .week-canvas .rule {stroke:#e2e7f1;stroke-width:1}
+:where(html.monthly-layout) .week-canvas text {font-size:12px;fill:var(--muted);font-weight:500;font-family:inherit;stroke:none}
+:where(html.monthly-layout) .week-canvas .volume-fill {fill:url(#wash)}
+:where(html.monthly-layout) .week-canvas .volume-line {stroke:#5c54d7;stroke-width:2.4;stroke-linejoin:round;fill:none}
+:where(html.monthly-layout) .week-canvas .spot circle {fill:#fff;stroke:#5c54d7;stroke-width:2.1}
+:where(html.monthly-layout) .week-canvas .spot.low circle {fill:#a75821;stroke:#a75821}
+:where(html.monthly-layout) .week-canvas .spot.lit circle {fill:#5c54d7;stroke-width:3.4}
+:where(html.monthly-layout) .week-canvas text.end-count {font-weight:650;font-size:13px;fill:#5146bd}
+:where(html.monthly-layout) .week-canvas .break {fill:#f7bd7b;opacity:.18}
+:where(html.monthly-layout) .week-canvas .guide {stroke:#bb7541;stroke-width:1.2}
+:where(html.monthly-layout) .week-canvas .dip-tag {font-weight:600;fill:#945021}
+:where(html.monthly-layout) .week-canvas .dip-period {fill:#945021}
+:where(html.monthly-layout) .week-tip {position:absolute;pointer-events:none;padding:8px 12px;color:white;white-space:nowrap;background:#17233b;border-radius:7px;line-height:1.4;font-size:12px;font-weight:500;box-shadow:0 4px 12px #1928531a}
+:where(html.monthly-layout) .monthly-view .interpretation .editorial-copy {font-size:15px;line-height:1.6}
+:where(html.monthly-layout) .monthly-view .delivered {display:flex;align-items:center;gap:36px;padding-block:22px}
+:where(html.monthly-layout) .monthly-view .delivered p {flex:1;max-width:none;font-size:15px;line-height:1.6}
+:where(html.monthly-layout) #work-link {gap:10px}
+:where(html.monthly-layout) #work-link svg {transition:transform .15s}
+:where(html.monthly-layout) #work-link:hover svg {transform:translateX(3px)}
+.monthly-layout .queries-card .rank-legend {gap:15px;display:flex;align-items:center;font-size:12px;margin:0;color:var(--muted)}
+.monthly-layout .queries-card .rank-legend>span:first-child {display:none}
+.monthly-layout .queries-card .table-filters {margin:21px 0 18px;display:grid;grid-template-columns:1.8fr 1fr;gap:18px;align-items:end}
+.monthly-layout .queries-card .filter-field {min-width:0;display:flex;flex-direction:column;gap:7px;position:relative}
+.monthly-layout .queries-card .filter-field label {font-size:13px;font-weight:600;color:#354562;line-height:1.4}
+.monthly-layout .queries-card .filter-field select {padding-left:15px}
+.monthly-layout .queries-card .search svg {color:var(--muted);position:absolute;left:13px;bottom:13px;pointer-events:none}
+.monthly-layout .queries-card .search input {padding-right:14px}
+.monthly-layout .queries-card .search input::placeholder {opacity:1;color:#637189}
+.monthly-layout .queries-card .table-scroll-hint {display:none}
+.monthly-layout #positions-wrap .snapshot-positions {width:100%;min-width:0;table-layout:fixed;font-size:14px}
+.monthly-layout .queries-card .snapshot-positions thead th.engine-title {padding:10px;font-size:16px;line-height:1.5;font-weight:600}
+.monthly-layout .snapshot-positions thead th {padding:11px 5px;line-height:1.4}
+.monthly-layout .snapshot-positions :is(.query-heading,.query-name) {padding:12px 16px;font-size:14px}
+.monthly-layout .snapshot-positions thead th time {margin:0;line-height:1.4;font-size:13px}
+.monthly-layout .rank-header-share {flex-direction:row;justify-content:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}
+.monthly-layout .rank-header-range {font-size:0}
+.monthly-layout .rank-header-range:after {content:'Топ-10';font-size:11px}
+.monthly-layout .snapshot-positions tbody td {padding:10px 4px}
+.monthly-layout .snapshot-positions td.current {position:relative;background:#f0faf8}
+.monthly-layout .snapshot-positions td.current .rank-value {display:inline-flex;width:32px;min-height:28px;border-radius:6px;min-width:0;padding:0;font-size:15px}
+.monthly-layout .snapshot-positions td.current .rank-movement {position:absolute;left:calc(50% + 20px);margin:0;top:50%;transform:translateY(-50%)}
+.monthly-layout .snapshot-positions .rank-movement .delta {font-size:11px;gap:2px}
+.monthly-layout .snapshot-positions .rank-movement .delta:not(:has(svg)) {font-size:0}
+.monthly-layout .snapshot-positions .rank-movement svg {width:12px;height:12px}
+.monthly-layout #query-rows tr:hover>:is(td,th) {background-color:#f0f2f6}
+.monthly-layout .queries-card .table-footer {font-size:14px}
 
-:where(html.dec) .dec-view .visits-sum small {font-size:14px;color:var(--muted);font-weight:500;margin:8px 0 0 -9px}
-:where(html.dec) .dec-view .visits-sum span {margin-top:6px}
-.dec .dec-view .queries-card {--rank-top3-bg:#d1ecdf;--rank-top10-bg:#deeff4;--rank-top10-ink:#165b70;--rank-top30-bg:#ffeed3;--rank-other-bg:#e8ebf1}
-.dec .current .rank-value.rank-top3 {background:var(--rank-top3-bg)}
-.dec .current .rank-value.rank-top10 {background:var(--rank-top10-bg)}
-.dec .current .rank-value.rank-top30 {background:var(--rank-top30-bg)}
-.dec .current .rank-value:is(.rank-out,.rank-missing,.rank-other) {background:var(--rank-other-bg);font-size:13px}
-.dec .snapshot-positions .rank-movement .delta.positive:not(:has(svg))::before {content:'';display:inline-block;width:13px;height:13px;background-color:var(--positive);clip-path:polygon(5% 46%,50% 1%,95% 46%,84% 57%,58% 30%,58% 100%,42% 100%,42% 30%,16% 57%)}
-.dec .rank-movement .delta.positive:not(:has(svg)) {cursor:help}
-:where(html.dec) .dec-view .sample {text-wrap:balance}
+:where(html.monthly-layout) .monthly-view .visits-sum small {font-size:14px;color:var(--muted);font-weight:500;margin:8px 0 0 -9px}
+:where(html.monthly-layout) .monthly-view .visits-sum span {margin-top:6px}
+.monthly-layout .monthly-view .queries-card {--rank-top3-bg:#d1ecdf;--rank-top10-bg:#deeff4;--rank-top10-ink:#165b70;--rank-top30-bg:#ffeed3;--rank-other-bg:#e8ebf1}
+.monthly-layout .current .rank-value.rank-top3 {background:var(--rank-top3-bg)}
+.monthly-layout .current .rank-value.rank-top10 {background:var(--rank-top10-bg)}
+.monthly-layout .current .rank-value.rank-top30 {background:var(--rank-top30-bg)}
+.monthly-layout .current .rank-value:is(.rank-out,.rank-missing,.rank-other) {background:var(--rank-other-bg);font-size:13px}
+.monthly-layout .snapshot-positions .rank-movement .delta.positive:not(:has(svg))::before {content:'';display:inline-block;width:13px;height:13px;background-color:var(--positive);clip-path:polygon(5% 46%,50% 1%,95% 46%,84% 57%,58% 30%,58% 100%,42% 100%,42% 30%,16% 57%)}
+.monthly-layout .rank-movement .delta.positive:not(:has(svg)) {cursor:help}
+:where(html.monthly-layout) .monthly-view .sample {text-wrap:balance}
 
 @media (max-width:1140px) {
-  html.dec {--pad:24px;--gutter:28px}
-  .dec .report-shell {column-gap:26px}
-  .dec .report-heading h1, .dec .report-heading h1 span {font-size:19px}
-  .dec .review, .dec .traffic-reading {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
-  :where(html.dec) .dec-view .editorial-copy {font-size:15px;line-height:1.6}
-  :where(html.dec) .dec-view .interpretation .editorial-copy {font-size:14px}
-  :where(html.dec) .pair-grid {gap:24px}
-  .dec .queries-card .snapshot-positions .query-col {width:30%}
-  .dec .queries-card .snapshot-positions .rank-col {width:calc(70% / 6)}
+  html.monthly-layout {--pad:24px;--gutter:28px}
+  .monthly-layout .report-shell {column-gap:26px}
+  .monthly-layout .report-heading h1, .monthly-layout .report-heading h1 span {font-size:19px}
+  .monthly-layout .review, .monthly-layout .traffic-reading {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+  :where(html.monthly-layout) .monthly-view .editorial-copy {font-size:15px;line-height:1.6}
+  :where(html.monthly-layout) .monthly-view .interpretation .editorial-copy {font-size:14px}
+  :where(html.monthly-layout) .pair-grid {gap:24px}
+  .monthly-layout .queries-card .snapshot-positions .query-col {width:30%}
+  .monthly-layout .queries-card .snapshot-positions .rank-col {width:calc(70% / 6)}
 }
 
 @media (max-width:960px) {
-  html.dec {--pad:22px;--gutter:20px;--mast:118px}
-  .dec .report-shell {grid-template-areas:"title month" "nav nav" "main main" "footer footer";grid-template-columns:minmax(0,1fr) auto;grid-template-rows:73px 45px auto auto}
-  .dec .review, .dec .traffic-reading {grid-template-columns:minmax(0,1fr);gap:22px}
-  :where(html.dec) .dec-view .editorial-copy, :where(html.dec) .dec-view .interpretation .editorial-copy {font-size:15px;max-width:none;line-height:1.62}
-  :where(html.dec) .dec-view .comp, :where(html.dec) .dec-view .interpretation {padding:20px 0 0;border-left:none;border-top:1px solid var(--line)}
-  :where(html.dec) .dec-view .comp {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
-  :where(html.dec) .comp-head, :where(html.dec) .sample {grid-column:1/-1}
-  :where(html.dec) .dec-view .engine-pair.yandex {margin:0;padding:0;border:0}
-  .dec .report-nav .tabs {justify-content:start}
-  .dec .tabs button[role=tab] {flex:0 1 auto}
-  .dec .queries-card .table-filters {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
-  .dec .snapshot-positions thead th time {font-size:12px}
-  .dec .rank-header-share {flex-direction:column;gap:1px}
-  .dec .queries-card .rank-legend {gap:9px}
-  .dec .snapshot-positions .rank-movement .delta {font-size:10px}
-  .dec .snapshot-positions .rank-movement svg {width:10px}
-  .dec .snapshot-positions td.current .rank-movement {position:static;transform:none}
+  html.monthly-layout {--pad:22px;--gutter:20px;--mast:118px}
+  .monthly-layout .report-shell {grid-template-areas:"title month" "nav nav" "main main" "footer footer";grid-template-columns:minmax(0,1fr) auto;grid-template-rows:73px 45px auto auto}
+  .monthly-layout .review, .monthly-layout .traffic-reading {grid-template-columns:minmax(0,1fr);gap:22px}
+  :where(html.monthly-layout) .monthly-view .editorial-copy, :where(html.monthly-layout) .monthly-view .interpretation .editorial-copy {font-size:15px;max-width:none;line-height:1.62}
+  :where(html.monthly-layout) .monthly-view .comp, :where(html.monthly-layout) .monthly-view .interpretation {padding:20px 0 0;border-left:none;border-top:1px solid var(--line)}
+  :where(html.monthly-layout) .monthly-view .comp {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+  :where(html.monthly-layout) .comp-head, :where(html.monthly-layout) .sample {grid-column:1/-1}
+  :where(html.monthly-layout) .monthly-view .engine-pair.yandex {margin:0;padding:0;border:0}
+  .monthly-layout .report-nav .tabs {justify-content:start}
+  .monthly-layout .tabs button[role=tab] {flex:0 1 auto}
+  .monthly-layout .queries-card .table-filters {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .monthly-layout .snapshot-positions thead th time {font-size:12px}
+  .monthly-layout .rank-header-share {flex-direction:column;gap:1px}
+  .monthly-layout .queries-card .rank-legend {gap:9px}
+  .monthly-layout .snapshot-positions .rank-movement .delta {font-size:10px}
+  .monthly-layout .snapshot-positions .rank-movement svg {width:10px}
+  .monthly-layout .snapshot-positions td.current .rank-movement {position:static;transform:none}
 }
 
 @media (max-width:760px) {
-  html.dec {--mast:122px;--gutter:14px;--pad:18px;--radius:14px}
-  .dec .report-shell {grid-template-rows:76px 46px auto auto;column-gap:14px}
-  .dec .report-heading h1, .dec .report-heading h1 span {font-size:16px;line-height:1.24}
-  .dec .month-picker select {padding:0 26px 0 10px;font-size:13px;height:40px}
-  .dec .cal {display:none}
-  .dec .month-picker .select-wrap>svg {right:7px;width:15px}
-  .dec .report-nav .tabs {gap:20px}
-  .dec .tabs button[role=tab] {font-size:14px;flex:1}
-  :where(html.dec) .dec-view {gap:16px}
-  :where(html.dec) .dec-view .report-line {margin:20px 0 0;flex-wrap:wrap;gap:5px}
-  :where(html.dec) .dec-view .report-line h2 {font-size:23px}
-  :where(html.dec) .dec-view .paper, .dec .dec-view .queries-card {padding:20px var(--pad)}
-  :where(html.dec) .dec-view .editorial-copy, :where(html.dec) .dec-view .interpretation .editorial-copy {font-size:15px}
-  :where(html.dec) .dec-view .editorial-copy+.editorial-copy {margin-top:13px}
-  :where(html.dec) .dec-view .comp {display:flex}
-  :where(html.dec) .comp-head {font-size:15px}
-  :where(html.dec) .comp-head>span+span {font-size:12px;gap:4px}
-  :where(html.dec) .dec-view .engine-pair.yandex {margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-  :where(html.dec) .engine-pair h3 {font-size:17px}
-  :where(html.dec) .pair-values {gap:10px;font-size:17px}
-  :where(html.dec) .pair-values b {font-size:26px}
-  :where(html.dec) .pair-label, :where(html.dec) .pair-label .up {font-size:14px}
-  :where(html.dec) .share-row, :where(html.dec) .sample {font-size:12px}
-  :where(html.dec) .dec-view .volume-heading, .dec .queries-card .section-heading {align-items:stretch;flex-direction:column;gap:13px}
-  :where(html.dec) .dec-view h2, :where(html.dec) .dec-view .queries-card h2 {font-size:20px}
-  :where(html.dec) .ranges button {flex:1;padding:9px 3px;white-space:nowrap}
-  :where(html.dec) .visits-metrics {margin:16px 0;grid-template-columns:minmax(0,1fr);gap:0}
-  :where(html.dec) .visits-source, :where(html.dec) .visits-source:first-child {padding:12px 0;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;border:0}
-  :where(html.dec) .visits-source+.visits-source {border-top:1px solid #e9ecf4}
-  :where(html.dec) .visits-source h3 {font-size:14px}
-  :where(html.dec) .visits-sum {gap:10px;grid-row:1 / 3;grid-column:2;justify-content:flex-end;align-items:baseline;margin:0}
-  :where(html.dec) .visits-sum b {font-size:24px}
-  :where(html.dec) .visits-sum span {font-size:13px;min-width:56px;text-align:right}
-  :where(html.dec) .prior-visits {font-size:12px}
-  :where(html.dec) .dec-view .traffic-reading {padding-top:18px;gap:13px}
-  :where(html.dec) .traffic-figure figcaption {font-size:15px;margin-bottom:8px}
-  :where(html.dec) .chart-area {min-height:205px}
-  :where(html.dec) .week-canvas text, :where(html.dec) .week-canvas .end-count {font-size:11px}
-  :where(html.dec) .week-canvas .volume-line {stroke-width:1.8}
-  :where(html.dec) .week-canvas .spot circle {stroke-width:1.6}
-  :where(html.dec) .dec-view .interpretation {padding-top:12px;border:0}
-  :where(html.dec) .dec-view .delivered {display:block}
-  :where(html.dec) #work-link {margin-top:9px;padding-bottom:0}
-  .dec .queries-card .table-filters {grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}
-  .dec .queries-card .rank-legend {font-size:11px;gap:5px 12px;display:flex;flex-wrap:wrap}
-  .dec .queries-card .rank-legend>span {gap:5px}
-  .dec .queries-card .filter-field :is(input,select) {font-size:14px}
-  .dec .queries-card .mobile-engine {display:flex;margin-bottom:14px;gap:8px}
-  .dec .queries-card .mobile-engine button {min-height:42px;padding:7px;flex:1}
-  .dec .queries-card .snapshot-positions .query-col {width:39%}
-  .dec .queries-card .snapshot-positions .rank-col {width:calc(61% / 3)}
-  .dec .snapshot-positions :is(.query-name,.query-heading) {font-size:12px;padding:10px 5px;line-height:1.4}
-  .dec .snapshot-positions thead th {padding:8px 1px}
-  .dec .snapshot-positions .engine-title {display:none}
-  .dec #positions-wrap .snapshot-positions {font-size:13px}
-  .dec .snapshot-positions tbody td {padding:7px 1px}
-  .dec .snapshot-positions thead th time, .dec .rank-header-share {font-size:11px}
-  .dec .snapshot-positions .rank-value {font-size:13px;min-width:0;padding:0}
-  .dec .rank-header-range:after {font-size:10px}
-  .dec .queries-card .table-footer {font-size:13px}
+  html.monthly-layout {--mast:122px;--gutter:14px;--pad:18px;--radius:14px}
+  .monthly-layout .report-shell {grid-template-rows:76px 46px auto auto;column-gap:14px}
+  .monthly-layout .report-heading h1, .monthly-layout .report-heading h1 span {font-size:16px;line-height:1.24}
+  .monthly-layout .month-picker select {padding:0 26px 0 10px;font-size:13px;height:40px}
+  .monthly-layout .cal {display:none}
+  .monthly-layout .month-picker .select-wrap>svg {right:7px;width:15px}
+  .monthly-layout .report-nav .tabs {gap:20px}
+  .monthly-layout .tabs button[role=tab] {font-size:14px;flex:1}
+  :where(html.monthly-layout) .monthly-view {gap:16px}
+  :where(html.monthly-layout) .monthly-view .report-line {margin:20px 0 0;flex-wrap:wrap;gap:5px}
+  :where(html.monthly-layout) .monthly-view .report-line h2 {font-size:23px}
+  :where(html.monthly-layout) .monthly-view .paper, .monthly-layout .monthly-view .queries-card {padding:20px var(--pad)}
+  :where(html.monthly-layout) .monthly-view .editorial-copy, :where(html.monthly-layout) .monthly-view .interpretation .editorial-copy {font-size:15px}
+  :where(html.monthly-layout) .monthly-view .editorial-copy+.editorial-copy {margin-top:13px}
+  :where(html.monthly-layout) .monthly-view .comp {display:flex}
+  :where(html.monthly-layout) .comp-head {font-size:15px}
+  :where(html.monthly-layout) .comp-head>span+span {font-size:12px;gap:4px}
+  :where(html.monthly-layout) .monthly-view .engine-pair.yandex {margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  :where(html.monthly-layout) .engine-pair h3 {font-size:17px}
+  :where(html.monthly-layout) .pair-values {gap:10px;font-size:17px}
+  :where(html.monthly-layout) .pair-values b {font-size:26px}
+  :where(html.monthly-layout) .pair-label, :where(html.monthly-layout) .pair-label .up {font-size:14px}
+  :where(html.monthly-layout) .share-row, :where(html.monthly-layout) .sample {font-size:12px}
+  :where(html.monthly-layout) .monthly-view .volume-heading, .monthly-layout .queries-card .section-heading {align-items:stretch;flex-direction:column;gap:13px}
+  :where(html.monthly-layout) .monthly-view h2, :where(html.monthly-layout) .monthly-view .queries-card h2 {font-size:20px}
+  :where(html.monthly-layout) .ranges button {flex:1;padding:9px 3px;white-space:nowrap}
+  :where(html.monthly-layout) .visits-metrics {margin:16px 0;grid-template-columns:minmax(0,1fr);gap:0}
+  :where(html.monthly-layout) .visits-source, :where(html.monthly-layout) .visits-source:first-child {padding:12px 0;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;border:0}
+  :where(html.monthly-layout) .visits-source+.visits-source {border-top:1px solid #e9ecf4}
+  :where(html.monthly-layout) .visits-source h3 {font-size:14px}
+  :where(html.monthly-layout) .visits-sum {gap:10px;grid-row:1 / 3;grid-column:2;justify-content:flex-end;align-items:baseline;margin:0}
+  :where(html.monthly-layout) .visits-sum b {font-size:24px}
+  :where(html.monthly-layout) .visits-sum span {font-size:13px;min-width:56px;text-align:right}
+  :where(html.monthly-layout) .prior-visits {font-size:12px}
+  :where(html.monthly-layout) .monthly-view .traffic-reading {padding-top:18px;gap:13px}
+  :where(html.monthly-layout) .traffic-figure figcaption {font-size:15px;margin-bottom:8px}
+  :where(html.monthly-layout) .chart-area {min-height:205px}
+  :where(html.monthly-layout) .week-canvas text, :where(html.monthly-layout) .week-canvas .end-count {font-size:11px}
+  :where(html.monthly-layout) .week-canvas .volume-line {stroke-width:1.8}
+  :where(html.monthly-layout) .week-canvas .spot circle {stroke-width:1.6}
+  :where(html.monthly-layout) .monthly-view .interpretation {padding-top:12px;border:0}
+  :where(html.monthly-layout) .monthly-view .delivered {display:block}
+  :where(html.monthly-layout) #work-link {margin-top:9px;padding-bottom:0}
+  .monthly-layout .queries-card .table-filters {grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}
+  .monthly-layout .queries-card .rank-legend {font-size:11px;gap:5px 12px;display:flex;flex-wrap:wrap}
+  .monthly-layout .queries-card .rank-legend>span {gap:5px}
+  .monthly-layout .queries-card .filter-field :is(input,select) {font-size:14px}
+  .monthly-layout .queries-card .mobile-engine {display:flex;margin-bottom:14px;gap:8px}
+  .monthly-layout .queries-card .mobile-engine button {min-height:42px;padding:7px;flex:1}
+  .monthly-layout .queries-card .snapshot-positions .query-col {width:39%}
+  .monthly-layout .queries-card .snapshot-positions .rank-col {width:calc(61% / 3)}
+  .monthly-layout .snapshot-positions :is(.query-name,.query-heading) {font-size:12px;padding:10px 5px;line-height:1.4}
+  .monthly-layout .snapshot-positions thead th {padding:8px 1px}
+  .monthly-layout .snapshot-positions .engine-title {display:none}
+  .monthly-layout #positions-wrap .snapshot-positions {font-size:13px}
+  .monthly-layout .snapshot-positions tbody td {padding:7px 1px}
+  .monthly-layout .snapshot-positions thead th time, .monthly-layout .rank-header-share {font-size:11px}
+  .monthly-layout .snapshot-positions .rank-value {font-size:13px;min-width:0;padding:0}
+  .monthly-layout .rank-header-range:after {font-size:10px}
+  .monthly-layout .queries-card .table-footer {font-size:13px}
 }
 
 @media(max-width:420px){
-  html.dec {--gutter:10px;--pad:15px}
-  .dec .report-heading h1, .dec .report-heading h1 span {font-size:14px}
-  .dec .report-heading h1 span#heading-prefix {display:inline}
-  .dec .dec-view .report-line h2 {font-size:20px}
-  :where(html.dec) .comp-head {font-size:14px;flex-wrap:wrap}
-  :where(html.dec) .comp-head>span+span {font-size:11px}
-  :where(html.dec) .pair-grid {gap:20px}
-  :where(html.dec) .dec-view .editorial-copy, :where(html.dec) .dec-view .interpretation .editorial-copy {font-size:14px;line-height:1.65}
-  .dec .queries-card .filter-field input {font-size:13px}
-  .dec .queries-card .filter-field select {font-size:14px}
-  .dec .queries-card .search input {padding-right:7px}
-  .dec .dec-view .queries-card {padding-inline:11px}
-  .dec .queries-card .table-filters {gap:8px}
-  .dec .queries-card .table-footer {flex-wrap:wrap}
-  :where(html.dec) .prior-visits {font-size:11px}
-  :where(html.dec) .visits-sum b {font-size:22px}
-  :where(html.dec) .ranges button {font-size:12px}
+  html.monthly-layout {--gutter:10px;--pad:15px}
+  .monthly-layout .report-heading h1, .monthly-layout .report-heading h1 span {font-size:14px}
+  .monthly-layout .report-heading h1 span#heading-prefix {display:inline}
+  .monthly-layout .monthly-view .report-line h2 {font-size:20px}
+  :where(html.monthly-layout) .comp-head {font-size:14px;flex-wrap:wrap}
+  :where(html.monthly-layout) .comp-head>span+span {font-size:11px}
+  :where(html.monthly-layout) .pair-grid {gap:20px}
+  :where(html.monthly-layout) .monthly-view .editorial-copy, :where(html.monthly-layout) .monthly-view .interpretation .editorial-copy {font-size:14px;line-height:1.65}
+  .monthly-layout .queries-card .filter-field input {font-size:13px}
+  .monthly-layout .queries-card .filter-field select {font-size:14px}
+  .monthly-layout .queries-card .search input {padding-right:7px}
+  .monthly-layout .monthly-view .queries-card {padding-inline:11px}
+  .monthly-layout .queries-card .table-filters {gap:8px}
+  .monthly-layout .queries-card .table-footer {flex-wrap:wrap}
+  :where(html.monthly-layout) .prior-visits {font-size:11px}
+  :where(html.monthly-layout) .visits-sum b {font-size:22px}
+  :where(html.monthly-layout) .ranges button {font-size:12px}
 }
 
 @media print {
-  :where(html.dec) .ranges, .dec .report-nav, .dec .mobile-engine, :where(html.dec) #work-link {display:none!important}
-  .dec .report-shell {display:block}
-  .dec .paper {break-inside:avoid}
+  :where(html.monthly-layout) .ranges, .monthly-layout .report-nav, .monthly-layout .mobile-engine, :where(html.monthly-layout) #work-link {display:none!important}
+  .monthly-layout .report-shell {display:block}
+  .monthly-layout .paper {break-inside:avoid}
 }
 
 @media(max-width:1050px){
-  .dec .snapshot-positions .rank-movement .delta {font-size:10px}
-  .dec .snapshot-positions .rank-movement svg {width:10px}
-  .dec .snapshot-positions td.current .rank-movement {position:static;transform:none}
+  .monthly-layout .snapshot-positions .rank-movement .delta {font-size:10px}
+  .monthly-layout .snapshot-positions .rank-movement svg {width:10px}
+  .monthly-layout .snapshot-positions td.current .rank-movement {position:static;transform:none}
 }
 
 @media(max-width:760px){
-  :where(html.dec) .dec-view .visits-sum small {display:none}
-  :where(html.dec) .dec-view .visits-sum span {margin-top:0}
-  .dec .review .comp {order:-1;padding:0 0 18px;border:0;border-bottom:1px solid var(--line)}
-  .dec .review {gap:18px}
-  .dec .snapshot-positions td.current .rank-value {width:27px;font-size:13px;min-height:24px}
-  :where(html.dec) .dec-view .editorial-copy strong {white-space:normal}
-  .dec .queries-card .rank-header-range {display:block;line-height:1.1}
-  .dec .snapshot-positions thead th time {font-weight:600}
-  .dec .rank-header-percent {font-weight:500}
+  :where(html.monthly-layout) .monthly-view .visits-sum small {display:none}
+  :where(html.monthly-layout) .monthly-view .visits-sum span {margin-top:0}
+  .monthly-layout .review .comp {order:-1;padding:0 0 18px;border:0;border-bottom:1px solid var(--line)}
+  .monthly-layout .review {gap:18px}
+  .monthly-layout .snapshot-positions td.current .rank-value {width:27px;font-size:13px;min-height:24px}
+  :where(html.monthly-layout) .monthly-view .editorial-copy strong {white-space:normal}
+  .monthly-layout .queries-card .rank-header-range {display:block;line-height:1.1}
+  .monthly-layout .snapshot-positions thead th time {font-weight:600}
+  .monthly-layout .rank-header-percent {font-weight:500}
 }
 
 @media(max-width:360px){
-  :where(html.dec) .comp-head {gap:6px}
-  :where(html.dec) .comp-head>span+span {font-size:10px;gap:2px}
-  :where(html.dec) .comp-head svg {width:12px}
-  :where(html.dec) .pair-values {gap:6px;font-size:16px}
-  :where(html.dec) .pair-values b {font-size:24px}
-  :where(html.dec) .pair-values svg {width:17px}
-  :where(html.dec) .pair-grid {gap:24px}
-  .dec .volume-heading h2 {font-size:19px}
-  :where(html.dec) .dec-view .visits-sum {gap:5px}
-  .dec .report-heading h1, .dec .report-heading h1 span {font-size:13px}
-  :where(html.dec) .week-canvas text {font-size:10px}
+  :where(html.monthly-layout) .comp-head {gap:6px}
+  :where(html.monthly-layout) .comp-head>span+span {font-size:10px;gap:2px}
+  :where(html.monthly-layout) .comp-head svg {width:12px}
+  :where(html.monthly-layout) .pair-values {gap:6px;font-size:16px}
+  :where(html.monthly-layout) .pair-values b {font-size:24px}
+  :where(html.monthly-layout) .pair-values svg {width:17px}
+  :where(html.monthly-layout) .pair-grid {gap:24px}
+  .monthly-layout .volume-heading h2 {font-size:19px}
+  :where(html.monthly-layout) .monthly-view .visits-sum {gap:5px}
+  .monthly-layout .report-heading h1, .monthly-layout .report-heading h1 span {font-size:13px}
+  :where(html.monthly-layout) .week-canvas text {font-size:10px}
+}
+
+/* Keep the same reading order when a section has only a chart, numbers or text. */
+.monthly-layout .monthly-view .single {grid-template-columns:minmax(0,1fr)}
+.monthly-layout .monthly-view .single :is(.comp,.interpretation) {border:0;padding:0}
+.monthly-layout .monthly-view .single .editorial-copy {max-width:75ch}
+.monthly-layout .delivered>div {flex:1;min-width:0}
+.monthly-layout .selected-period {color:var(--muted);font-size:14px;font-weight:500}
+.monthly-layout .comp-head {flex-wrap:wrap}
+.monthly-layout .sample {overflow-wrap:anywhere}
+.monthly-layout .week-tip {max-width:100%;white-space:normal}
+@media (max-width:760px) {
+  .monthly-layout .volume-heading:has(.selected-period) {gap:5px}
+  .monthly-layout .comp-head {row-gap:5px}
 }

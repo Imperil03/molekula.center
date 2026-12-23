@@ -247,11 +247,10 @@
   function topShareLabel(share) {
     return share.percent === null ? 'Нет замеров для расчёта' : `${number(share.count)} из ${number(share.total)} запросов в топ-10`;
   }
-  // The approved December layout is limited to this issue.
-  function usesDecemberLayout() {
-    return report.month==='2026-12' && report.classicLayout && Boolean(report.traffic?.afterOutage);
+  function usesMonthlyLayout() {
+    return Boolean(report.monthlyLayout);
   }
-  const December = (()=>{
+  const MonthlyOverview = (()=>{
     const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:0});
     const marks={
       calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4"/>',
@@ -259,44 +258,81 @@
       search:'<circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/>'
     };
     const ico=k=>`<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24">${marks[k]}</svg>`;
-    const emphasis=[
-      ['с 213 до 270','с 71 до 93'],
-      ['с 20-го на 2-е место'],
-      ['449 (87,4%)','307 (59,7%)'],
-      ['436 визитов','39,7%'],
-      ['на 9,1%','на 12,6%'],
-      ['13 страницах услуг','43 страниц']
-    ];
-    function para(s,i) {
-      let safe=esc(s);
-      for(const fragment of emphasis[i] || [])safe=safe.replace(fragment,'<strong>'+fragment+'</strong>');
-      return `<p class="editorial-copy" data-paragraph="${i}">${safe}</p>`;
-    }
     const engines={google:'Google',yandex:'Яндекс'};
-    function ranks(snapshot) {
+    const noun = new Intl.PluralRules('ru');
+    const visitsWord = n => ({one:'визит',few:'визита',many:'визитов'}[noun.select(n)] || 'визитов');
+    const queryCount = n => n+' '+({one:'запрос',few:'запроса'}[noun.select(n)] || 'запросов');
+
+    function copy(lines=[], highlights=[]) {
+      // Split the original text before escaping it so highlights cannot insert markup.
+      const phrases=[...highlights].filter(Boolean).sort((a,b)=>b.length-a.length);
+      return lines.map(text=>{
+        let rest=text, html='';
+        while (rest) {
+          let next=rest.length, match='';
+          for (const phrase of phrases) {
+            const i=rest.indexOf(phrase);
+            if (i>=0 && i<next) {next=i;match=phrase;}
+          }
+          html+=esc(rest.slice(0,next));
+          if (match) html+='<strong>'+esc(match)+'</strong>';
+          rest=rest.slice(next+match.length);
+        }
+        return `<p class="editorial-copy">${html}</p>`;
+      }).join('');
+    }
+
+    const nameDate=(iso,year=false)=>new Intl.DateTimeFormat('ru-RU',{
+      day:'numeric',month:'long',...(year?{year:'numeric'}:{}),timeZone:'UTC'
+    }).format(new Date(iso+'T12:00:00Z'));
+    function dateRange({from,to},year=false) {
+      if (from===to) return nameDate(to,year);
+      const crossYear=from.slice(0,4)!==to.slice(0,4);
+      const start=from.slice(0,7)===to.slice(0,7) ? Number(from.slice(-2)) : nameDate(from,crossYear);
+      return start+'–'+nameDate(to,year||crossYear);
+    }
+    function ranks(view) {
       return Object.entries(engines).map(([k,name])=>{
-        const summary=snapshot.stats[k];
+        const summary=view.stats[k];
         const cells=[10,3].map(n=>{
-          const pair=summary['top'+n],delta=pair.after-pair.before,share=summary.total ? 100*pair.after/summary.total : 0;
+          const pair=summary['top'+n], valid=summary.total>0;
+          const share=valid ? 100*pair.after/summary.total : 0;
+          const compare=summary.comparable && pair.before!=null;
+          const delta=compare ? pair.after-pair.before : null;
+          const difference=compare ? `<span class="${delta>0?'up':delta<0?'down':''}">${delta>0?'+':''}${delta}</span>` : '';
+          const previous=compare ? `<span aria-label="${M.monthLabel(view.before.date.slice(0,7))}, ${pair.before}">${pair.before}</span>${ico('right')}` : '';
           return `<div class="placement">
-            <div class="pair-label"><span>Топ-${n}</span><span class="${delta>0?'up':delta<0?'down':''}">${delta>0?'+':''}${delta}</span></div>
-            <div class="pair-values"><span aria-label="В ноябре ${pair.before}">${pair.before}</span>${ico('right')}<b aria-label="В декабре ${pair.after}">${pair.after}</b></div>
-            <div class="share-row"><span class="share-track"><i style="width:${share}%"></i></span><span title="${pair.after} из ${summary.total} запросов">${fmt(share)}%</span></div>
+            <div class="pair-label"><span>Топ-${n}</span>${difference}</div>
+            <div class="pair-values">${previous}<b aria-label="${M.monthLabel(view.after.date.slice(0,7))}, ${valid?pair.after:'нет замера'}">${valid?pair.after:'—'}</b></div>
+            <div class="share-row"><span class="share-track"><i style="width:${share}%"></i></span><span title="${valid?pair.after+' из '+queryCount(summary.total):'Нет замера'}">${valid?fmt(share)+'%':'—'}</span></div>
           </div>`;
         }).join('');
         return `<section class="engine-pair ${k}"><h3>${name}</h3><div class="pair-grid">${cells}</div></section>`;
       }).join('');
     }
-
-    const noun = new Intl.PluralRules('ru');
-    const visitsWord = n => ({one:'визит',few:'визита',many:'визитов'}[noun.select(n)] || 'визитов');
+    function comparison(view, best) {
+      const after=view.after.date.slice(0,7), before=view.before?.date.slice(0,7);
+      const showYear=Boolean(before && before.slice(0,4)!==after.slice(0,4));
+      const compare=before && M.ENGINES.some(k=>view.stats[k].comparable);
+      const old=compare ? M.monthLabel(before,showYear)+' '+ico('right')+' ' : '';
+      const days=M.ENGINES.map(k=>M.snapshotDate(view.after,k));
+      const caption=days[0]===days[1]
+        ? (best?'Лучшие позиции за ':'Замер ')+nameDate(days[0])
+        : (best?'Лучшие позиции · ':'')+M.ENGINES.map((k,i)=>engines[k]+' — '+nameDate(days[i])).join(' · ');
+      return `<div class="comp">
+        <div class="comp-head"><span>Позиции в поиске</span><span>${old}${M.monthLabel(after,showYear)}</span></div>
+        ${ranks(view)}
+        <div class="sample">${caption} · ${queryCount(view.after.rows.length)}</div>
+      </div>`;
+    }
     function periodsFor(traffic) {
-      const toPeriod=(range,visits,role)=>({...range, visits,
-        google:traffic.engines.google[role], yandex:traffic.engines.yandex[role]});
+      if (!traffic) return [];
+      const toPeriod=(range,visits,role)=>({...range,visits,
+        google:traffic.engines.google[role],yandex:traffic.engines.yandex[role]});
       return [{
         previous:toPeriod(traffic.comparisonPeriod,traffic.previousVisits,'previous'),
         current:toPeriod(traffic.period,traffic.visits,'current')
-      }, traffic.afterOutage];
+      },traffic.afterOutage || traffic.additionalPeriod].filter(Boolean);
     }
     function visitCards({current, previous}) {
       return ['visits','google','yandex'].map(k=>{
@@ -308,45 +344,44 @@
           <div class="prior-visits">${prev} за ${dateRange(previous)}</div></div>`;
       }).join('');
     }
-    function dateRange(w) {
-      const name = iso => new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));
-      const start=w.from.slice(0,7)===w.to.slice(0,7) ? Number(w.from.slice(-2)) : name(w.from);
-      return start+'–'+name(w.to);
+    function volume(traffic,notes) {
+      if (!traffic && !notes) return '';
+      const periods=periodsFor(traffic);
+      const ranges=periods.length>1
+        ? `<div class="ranges" role="group" aria-label="Период сравнения с предыдущим месяцем">${periods.map(({current},i)=>`<button type="button" data-range="${i}" aria-pressed="${i===0}" aria-controls="visits-metrics">${dateRange(current)}</button>`).join('')}</div>`
+        : periods.length ? `<span class="selected-period">${dateRange(periods[0].current)}</span>` : '';
+      const graph=traffic?.weekly?.length ? `<figure class="traffic-figure"><figcaption>Поисковый трафик по неделям</figcaption>
+        <div class="chart-area"><div class="week-canvas"></div><div class="week-tip" hidden></div></div></figure>` : '';
+      return `<section class="paper volume">
+        <div class="volume-heading"><h2>Поисковый трафик</h2>${ranges}</div>
+        ${periods.length?`<div class="visits-metrics" id="visits-metrics" aria-live="polite">${visitCards(periods[0])}</div>`:''}
+        ${graph||notes?`<div class="traffic-reading${graph&&notes?'':' single'}">${graph}${notes?`<div class="interpretation">${notes}</div>`:''}</div>`:''}
+      </section>`;
     }
-    function render(report,view,queries){
-      const ranges=periodsFor(report.traffic).map(p=>dateRange(p.current));
-      const checkedAt=M.snapshotDate(view.after,'yandex');
-      const day=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(checkedAt+'T12:00:00Z'));
-      const text=report.intro.map(para);
-      return `<div class="dec-view">
-        <div class="report-line">
-          <h2>Результаты за декабрь 2026</h2>
-        </div>
-        <section class="paper review" aria-label="Позиции в поисковых системах">
-          <div class="story">${text.slice(0,3).join('')}</div>
-          <div class="comp"><div class="comp-head"><span>Позиции в поиске</span><span>Ноябрь ${ico('right')} Декабрь</span></div>${ranks(view)}
-          <div class="sample">Лучшие позиции за ${day} · ${view.rows.length} запросов</div></div>
-        </section>
-        <section class="paper volume">
-          <div class="volume-heading"><h2>Поисковый трафик</h2><div class="ranges" role="group" aria-label="Поисковый трафик за выбранные дни в сравнении с ноябрём">${ranges.map((range,i)=>`<button type="button" data-range="${i}" aria-pressed="${i===0}" aria-controls="visits-metrics">${range}</button>`).join('')}</div></div>
-          <div class="visits-metrics" id="visits-metrics" aria-live="polite">${visitCards(periodsFor(report.traffic)[0])}</div>
-          <div class="traffic-reading">
-            <figure class="traffic-figure"><figcaption>Поисковый трафик по неделям</figcaption>
-              <div class="chart-area"><div class="week-canvas"></div><div class="week-tip" hidden></div></div>
-            </figure>
-            <div class="interpretation">${text[3]}${text[4]}</div>
-          </div>
-        </section>
-        <section class="paper delivered">${text.slice(5).join('')}<button type="button" id="work-link">Работы${ico('right')}</button></section>
+    function render(report,view,queries) {
+      const paragraphs=items=>copy(items,report.highlights);
+      const story=paragraphs(report.intro), works=paragraphs(report.worksIntro);
+      const positions=view?comparison(view,report.bestPositions):'';
+      return `<div class="monthly-view">
+        <div class="report-line"><h2>Результаты за ${M.monthLabel(report.month).toLowerCase()}</h2></div>
+        ${story||positions?`<section class="paper review${story&&positions?'':' single'}" aria-label="Позиции в поисковых системах">
+          ${story?`<div class="story">${story}</div>`:''}${positions}
+        </section>`:''}
+        ${volume(report.traffic,paragraphs(report.trafficIntro))}
+        ${works?`<section class="paper delivered"><div>${works}</div>${report.works.length?`<button type="button" id="work-link">Работы${ico('right')}</button>`:''}</section>`:''}
+        ${report.conclusions?.length?`<section class="paper">${paragraphs(report.conclusions)}</section>`:''}
         ${queries}
       </div>`;
     }
-    function chart(container,weekly) {
+    function chart(container,{weekly,events=[]}) {
+      const crossYear=weekly[0].from.slice(0,4)!==weekly.at(-1).to.slice(0,4);
       const canvas=container.querySelector('.week-canvas'),tip=container.querySelector('.week-tip');
-      const label=w=>dateRange(w)+' · '+w.visits+' '+visitsWord(w.visits);
+      const label=w=>dateRange(w,crossYear)+' · '+w.visits+' '+visitsWord(w.visits);
       const maximum=Math.max(...weekly.map(w=>w.visits));
       const step=Math.max(45, Math.ceil(maximum/20)*5);
-      const dip=weekly.findIndex(d=>d.from==='2026-11-02');
+      const markers=events.map(event=>({...event,index:weekly.findIndex(w=>event.from<=w.to && event.to>=w.from)}))
+        .filter(e=>e.index>=0);
+      const description=markers.map(e=>esc(e.label)+' '+dateRange(e,crossYear)+'.').join(' ');
       let active=-1,points=[],width=0,limit=weekly.length-1;
       function highlight(i){
         if(i===active||!points[i])return;
@@ -368,30 +403,49 @@
         const x=i=>left+(right-left)*i/Math.max(1,limit);
         const y=v=>bottom-(bottom-top)*v/(step*4);
         const axis=[0,step,2*step,3*step,4*step].map(t=>`<line class="rule" x1="${left}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/><text x="${left-9}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('');
-        const months=['Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-        const ticks=months.map((m,i)=>{
-          let a=weekly.findIndex(d=>+d.from.slice(5,7)===i+7);
-          if(a<0)return '';
-          return `<text x="${i===5?right:x(a)}" y="${h-7}" text-anchor="${i===0?'start':i===5?'end':'middle'}">${small?m.slice(0,3):m}</text>`;
+        const months=[];
+        weekly.forEach(({from},i)=>{
+          const id=from.slice(0,7);
+          if (months.at(-1)?.id!==id) months.push({id,index:i});
+        });
+        // Limit tick density as the timeline grows. Use the year as part of the month key.
+        const slots=Math.min(months.length,1+Math.max(1,Math.floor((right-left)/(small?(crossYear?59:39):87))));
+        let labelEnd=-Infinity;
+        const ticks=Array.from({length:slots},(_,i)=>{
+          const bucket=months[Math.round(i*(months.length-1)/Math.max(1,slots-1))];
+          const name=M.monthLabel(bucket.id,false);
+          const year=crossYear && (i===0 || i===slots-1 || bucket.id.endsWith('-01'));
+          const short=small||crossYear;
+          const title=(short?name.slice(0,3):name)+(year?' '+bucket.id.slice(2,4):'');
+          const last=i===slots-1 && i>0;
+          const center=last?right:x(bucket.index);
+          const size=title.length*(small?6:8);
+          if (i && !last && (center-size/2<labelEnd+3 || center+size/2>right-(small?(crossYear?38:22):(crossYear?54:72))-3)) return '';
+          labelEnd=center+(i===0?size:size/2);
+          return `<text x="${center}" y="${h-7}" text-anchor="${i===0?'start':last?'end':'middle'}">${title}</text>`;
         }).join('');
-
-        const minX=x(dip),minY=y(weekly[dip]?.visits??0),dy=bottom-(bottom-top)*.28;
-        const low=dip<0 ? '' : `<rect class="break" x="${minX-(x(1)-left)*.41}" width="${(x(1)-left)*.82}" y="${top}" height="${bottom-top}"/>
-          <path class="guide" d="M${minX-7} ${minY-6} L${minX-31} ${dy+11} h-12"/>
-          <text class="dip-tag" x="${minX-48}" y="${dy+6}" text-anchor="end">Простой сайта</text>
-          <text class="dip-period" x="${minX-48}" y="${dy+22}" text-anchor="end">3–8 ноября</text>`;
+        const low=markers.map(event=>{
+          const minX=x(event.index),minY=y(weekly[event.index].visits),dy=bottom-(bottom-top)*.28;
+          const side=minX-left>=(right-left)/2 ? -1:1, anchor=side<0?'end':'start';
+          const band=Math.max(3,Math.min(24,(x(1)-left)*.41));
+          return `<rect class="break" x="${minX-band}" width="${band*2}" y="${top}" height="${bottom-top}"/>
+            <path class="guide" d="M${minX+side*7} ${minY-6} L${minX+side*31} ${dy+11} h${side*12}"/>
+            <text class="dip-tag" x="${minX+side*48}" y="${dy+6}" text-anchor="${anchor}">${esc(event.label)}</text>
+            <text class="dip-period" x="${minX+side*48}" y="${dy+22}" text-anchor="${anchor}">${dateRange(event, crossYear && !small)}</text>`;
+        }).join('');
         points=weekly.map((d,i)=>({x:x(i),y:y(d.visits)}));
         const path=points.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(' ');
         const line=`<path class="volume-fill" d="${path} L${right},${bottom} L${left},${bottom} Z"/><path d="${path}" class="volume-line"/>`;
-        const dots=points.map((p,i)=>`<g data-i="${i}" class="spot${i===dip?' low':''}"><circle cx="${p.x}" cy="${p.y}" r="${small?2.4:3.7}"/><title>${label(weekly[i])}</title></g>`).join('');
+        const dots=points.map((p,i)=>`<g data-i="${i}" class="spot${markers.some(e=>e.index===i)?' low':''}"><circle cx="${p.x}" cy="${p.y}" r="${small?2.4:3.7}"/><title>${label(weekly[i])}</title></g>`).join('');
         const end=points[limit],peak=weekly.findIndex(w=>w.visits===maximum);
-        const note=`<text class="end-count" x="${end.x}" y="${small ? end.y-31 : end.y-11}" text-anchor="end">${weekly[limit].visits}</text>`+
-          (!small && peak!==limit?`<text class="end-count" text-anchor="middle" x="${x(peak)}" y="${points[peak].y-11}">${weekly[peak].visits}</text>`:'');
-        canvas.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Визиты из поиска по неделям за ${dateRange({from:weekly[0].from,to:weekly[limit].to})}. Простой сайта с 3 по 8 ноября."><defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6254d6" stop-opacity=".14"/><stop offset="1" stop-color="#6254d6" stop-opacity=".015"/></linearGradient></defs>${axis}${ticks}${line}${low}${dots}${note}</svg>`;
+        const note=`<text class="end-count" x="${end.x}" y="${Math.max(12,small ? end.y-31 : end.y-11)}" text-anchor="end">${weekly[limit].visits}</text>`+
+          (!small && x(limit)-x(peak)>40?`<text class="end-count" text-anchor="middle" x="${x(peak)}" y="${points[peak].y-11}">${weekly[peak].visits}</text>`:'');
+        canvas.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Визиты из поиска по неделям за ${dateRange({from:weekly[0].from,to:weekly[limit].to},crossYear)}. ${description}"><defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6254d6" stop-opacity=".14"/><stop offset="1" stop-color="#6254d6" stop-opacity=".015"/></linearGradient></defs>${axis}${ticks}${line}${low}${dots}${note}</svg>`;
       }
       const pick=e=>{
         const r=canvas.getBoundingClientRect();
-        if(points.length<2)return;
+        if(points.length===1)return highlight(0);
+        if(!points.length)return;
         const pos=Math.round((e.clientX-r.left-points[0].x)/(points[1].x-points[0].x));
         highlight(Math.max(0,Math.min(limit,pos)));
       };
@@ -416,7 +470,7 @@
     }
 
     function bind(root,report) {
-      document.documentElement.classList.add('dec');
+      document.documentElement.classList.add('monthly-layout');
       const picker=document.querySelector('.month-picker .select-wrap');
       picker.insertAdjacentHTML('afterbegin','<span class="cal">'+ico('calendar')+'</span>');
       const buttons=root.querySelectorAll('[data-range]'), periods=periodsFor(report.traffic);
@@ -424,14 +478,15 @@
         for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
         root.querySelector('#visits-metrics').innerHTML=visitCards(periods[Number(button.dataset.range)]);
       });
-      root.querySelector('#work-link').addEventListener('click',()=>{
+      root.querySelector('#work-link')?.addEventListener('click',()=>{
         navigate({tab:'works',detail:null},{focusTab:true});
         window.scrollTo(0,0);
       });
-      const dispose=chart(root.querySelector('.chart-area'),report.traffic.weekly);
+      const area=root.querySelector('.chart-area');
+      const dispose=area && chart(area,report.traffic);
       return ()=>{
-        dispose();
-        document.documentElement.classList.remove('dec');
+        dispose?.();
+        document.documentElement.classList.remove('monthly-layout');
         picker.querySelector('.cal')?.remove();
       };
     }
@@ -492,10 +547,10 @@
     }
     const trends = [['all','Все изменения'],['up','Рост'],['down','Снижение'],['same','Без изменений']];
     if (state.month < '2026-11') trends.push(['new','Новые запросы']);
-    const compactFilters = usesDecemberLayout();
+    const compactFilters = usesMonthlyLayout();
     const cohortFilter = !compactFilters && cohorts.length ? `<div class="filter-field cohort"><label for="cohort-filter">Выборка запросов</label><div class="select-wrap"><select id="cohort-filter"><option value="all">Все ${rows.length} запросов</option>${cohorts.filter(c => c.id !== 'all').map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select>${icon('chevron')}</div></div>` : '';
     const legend = `<div class="rank-legend" aria-label="Обозначения текущих позиций"><span>Текущие позиции:</span><span><i class="rank-key rank-top3" aria-hidden="true"></i>Топ-3</span><span><i class="rank-key rank-top10" aria-hidden="true"></i>4–10</span><span><i class="rank-key rank-top30" aria-hidden="true"></i>11–30</span><span><i class="rank-key rank-other" aria-hidden="true"></i>31 и ниже</span></div>`;
-    const filters = `<div class="filter-field search"><label for="query-search">Найти запрос</label>${compactFilters ? December.searchIcon : ''}<input id="query-search" type="search" placeholder="${compactFilters ? '' : 'Например, '}косметология Сургут" value="${esc(state.filters.search)}"></div>${cohortFilter}
+    const filters = `<div class="filter-field search"><label for="query-search">Найти запрос</label>${compactFilters ? MonthlyOverview.searchIcon : ''}<input id="query-search" type="search" placeholder="${compactFilters ? '' : 'Например, '}косметология Сургут" value="${esc(state.filters.search)}"></div>${cohortFilter}
       <div class="filter-field direction"><label for="direction-filter">Направление</label><div class="select-wrap"><select id="direction-filter"><option value="">Все направления</option>${directions.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>${icon('chevron')}</div></div>
       ${!compactFilters && !archive && view.before ? `<div class="filter-field trend"><label for="trend-filter">Динамика за месяц</label><div class="select-wrap"><select id="trend-filter">${trends.map(([v,label]) => `<option value="${v}">${label}</option>`).join('')}</select>${icon('chevron')}</div></div>` : ''}`;
     const controls = dashboard
@@ -567,7 +622,7 @@
   }
   function resultsHTML() {
     view = M.rankingsView(report.rankings);
-    if (usesDecemberLayout()) return December.render(report,view,queryTableHTML());
+    if (usesMonthlyLayout()) return MonthlyOverview.render(report,view,view ? queryTableHTML() : pendingHTML('results'));
     if (report.calendarEnabled) {
       const editorial = [...report.intro,...report.conclusions].map(detailParagraphsHTML).join('');
       return window.MonthlyReport.render(report,view,view ? queryTableHTML(true) : pendingHTML('results'),editorial);
@@ -666,7 +721,7 @@
       $('works-label').textContent = modern && report.plan?.length ? 'Работы и план' : 'Работы';
       $('panel-results').innerHTML = resultsHTML();
       $('panel-works').innerHTML = modern ? window.MonthlyReport.works(report,paragraphsHTML) : worksHTML();
-      unbindMonthly = usesDecemberLayout() ? December.bind($('panel-results'),report) :
+      unbindMonthly = usesMonthlyLayout() ? MonthlyOverview.bind($('panel-results'),report) :
         modern ? window.MonthlyReport.bind($('panel-results'),report.calendar) : null;
       renderedMonth = state.month;
     }
