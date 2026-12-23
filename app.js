@@ -349,10 +349,7 @@
       const changeCell=report.calendarEnabled && view.before && column.role==='after'
         ? `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-change" class="engine-${engine} rank-change-cell"><span class="rank-movement">${monthlyChange(change)}</span></td>` : '';
       const record = row[engine].observations?.[column.role];
-      const repeat = column.role==='after' && record?.recheck;
-      const repeatedPosition = repeat && (repeat.status==='found' ? number(repeat.position) : '>'+number(repeat.depth));
-      const second = repeat ? `<span class="rank-recheck" title="Повторная проверка · ${dateLabel(repeat.checkedAt)}"><span class="rank-repeat-long">Повторно </span><span class="rank-repeat-short" aria-label="Повторно">↻ </span>${esc(repeatedPosition)}</span>` : '';
-      return `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-${column.key}" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}">${rankCell(value,!!archive,record)}${inlineMovement}${second}</td>${changeCell}`;
+      return `<td headers="query-${rowIndex} engine-${engine} rank-${engine}-${column.key}" class="engine-${engine} period-${column.role} ${i === 0 ? 'engine-start' : ''} ${column.role === 'after' ? 'current' : ''}">${rankCell(value,!!archive,record)}${inlineMovement}</td>${changeCell}`;
     }).join('')).join(gap)}</tr>`).join('');
     $('positions-wrap').hidden = filtered.length === 0; $('query-empty').hidden = filtered.length !== 0;
     $('query-count').textContent = `Показано: ${visible.length} из ${filtered.length}${filtered.length === allRows.length ? '' : ` · всего ${allRows.length} запросов`}`; $('show-more').hidden = state.limit >= filtered.length;

@@ -70,7 +70,36 @@
       pair.every(s=>s.searcher==='0' && s.region==='сургут' && (s.regionId===null || s.regionId==='973') &&
         s.language==='ru' && s.device==='mobile' && (s.depth===null || s.depth>=10)) &&
       [before,after].some(s=>Number(s.engines?.yandex?.index)===712561 && s.engines.yandex.mode==='serp' &&
-        s.engines.yandex.provider==='topvisor' && s.sourceKey==='topvisor:29706904');
+        s.engines.yandex.provider==='topvisor' && ['topvisor:29706904','mixed:molekula'].includes(s.sourceKey));
+  }
+  function resolveRechecks(snapshot) {
+    if (!snapshot?.rows.some(row => ENGINES.some(e => row.observations?.[e]?.recheck))) return snapshot;
+    let replaced = false;
+    const rows = snapshot.rows.map(original => {
+      if (!ENGINES.some(e => original.observations?.[e]?.recheck)) return original;
+      const row = {...original,observations:{...original.observations}};
+      for (const engine of ENGINES) {
+        if (!original.observations?.[engine]?.recheck) continue;
+        const {recheck, ...primary} = original.observations[engine];
+        row.observations[engine] = primary;
+        const rank = original[engine];
+        const better = (primary.status === 'not_found' && rank === null) ||
+          (primary.status === 'found' && Number.isInteger(rank) && recheck.position < rank);
+        if (!better || recheck.status !== 'found' || !Number.isInteger(recheck.position) ||
+            recheck.position < 1 || !Number.isInteger(recheck.depth) || recheck.position > recheck.depth ||
+            recheck.checkedAt !== snapshotDate(snapshot,engine) ||
+            (recheck.source && recheck.source !== 'xmlstock')) continue;
+        row[engine] = recheck.position;
+        row.observations[engine] = {
+          status:'found', source:'xmlstock', depth:recheck.depth, checkedAt:recheck.checkedAt,
+          ...(recheck.url ? {url:recheck.url} : {})
+        };
+        replaced = true;
+      }
+      return row;
+    });
+    const provenance = replaced ? {sourceKey:'mixed:molekula',sourceLabel:'Топвизор и XML STOCK'} : {};
+    return {...snapshot,...provenance,rows};
   }
   function observation(snapshot, row, engine) {
     const saved = row?.observations?.[engine];
@@ -138,7 +167,9 @@
   }
   function rankingsView(rankings) {
     if (!rankings?.after) return null;
-    const {start, before, after} = rankings;
+    const start = resolveRechecks(rankings.start);
+    const before = resolveRechecks(rankings.before);
+    const after = resolveRechecks(rankings.after);
     const matches = Object.fromEntries(ENGINES.map(e => [e, sameSettings(before, after, e)]));
     const beforeMap = new Map((before?.rows || []).map(r => [r.id, r]));
     const startMap = new Map((start?.rows || []).map(r => [r.id, r]));
@@ -352,5 +383,5 @@
     }
     return errors;
   }
-  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, snapshotDate, normalize, rankChange, settingsContext, sameSettings, observation, startingCohort, rankingsView, filterRows, topShare, validateData};
+  return {ENGINES, months, monthLabel, getReport, defaultMonth, safeHref, safeImageHref, validDate, snapshotDate, normalize, rankChange, settingsContext, sameSettings, observation, resolveRechecks, startingCohort, rankingsView, filterRows, topShare, validateData};
 });

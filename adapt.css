@@ -3,8 +3,6 @@
 .classic-results .ranking-chart { min-width: 0; }
 .classic-results .rank-bar-group { min-width: 0; }
 .classic-results .snapshot-positions .rank-value { white-space: nowrap; }
-.classic-results .rank-recheck { display: block; color: var(--muted); margin-top: 4px; font-size: 12px; line-height: 1.4; }
-.classic-results .rank-repeat-short { display: none; }
 .classic-results .traffic-summary-source { color: var(--muted); font-size: 12px; margin-top: 10px; }
 @media screen and (max-width: 600px) {
   .classic-results .traffic-section { margin-bottom: 24px; }
@@ -14,9 +12,6 @@
   .classic-results .rank-bar span { font-size: 13px; }
   .classic-results .snapshot-positions .rank-value { padding: 1px; min-width: 24px; font-size: 14px; }
   .classic-results .snapshot-positions .current .rank-value { font-size: 15px; }
-  .classic-results .rank-recheck { font-size: 11px; }
-  .classic-results .rank-repeat-long { display: none; }
-  .classic-results .rank-repeat-short { display: inline; }
   .classic-results .snapshot-positions .query-col { width: 39%; }
   .classic-results .snapshot-positions .rank-col { width: calc(61% / var(--visible-rank-columns)); }
   .classic-results .snapshot-positions :is(td,thead th):not(.query-heading) { padding-inline: 2px; }
