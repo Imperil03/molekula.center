@@ -8,10 +8,10 @@
   <title>Отчёт по продвижению сайта «Молекула»</title>
   <link rel="preload" href="assets/fonts/Montserrat-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Montserrat-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" data-theme="archive" media="not all" href="styles.css?v=631f88daee0b">
-  <link rel="stylesheet" data-theme="archive" media="not all" href="results.css?v=2985867da92b">
-  <link rel="stylesheet" data-theme="archive" media="not all" href="archive.css?v=7cb7ce9fedfb">
-  <link rel="stylesheet" data-theme="calendar" href="adapt.css?v=4173b884180e">
+  <link rel="stylesheet" data-theme="archive" href="styles.css?v=631f88daee0b">
+  <link rel="stylesheet" data-theme="archive" href="results.css?v=2985867da92b">
+  <link rel="stylesheet" data-theme="archive" href="archive.css?v=7cb7ce9fedfb">
+  <link rel="stylesheet" href="adapt.css?v=c6d3dc76ffcc">
   <script>
     function setReportTheme(calendar) {
       const theme = calendar ? 'calendar' : 'archive';
@@ -19,12 +19,12 @@
       document.documentElement.dataset.theme = theme;
       for (const sheet of document.querySelectorAll('link[data-theme]')) sheet.media = sheet.dataset.theme === theme ? 'all' : 'not all';
     }
-    setReportTheme((new URLSearchParams(location.search).get('month') || '2026-11') >= '2026-11');
+    setReportTheme(false);
   </script>
-  <script src="report-data.js?v=2870a81aec54" defer></script>
-  <script src="model.js?v=e25b767df752" defer></script>
+  <script src="report-data.js?v=62f10cca7cb7" defer></script>
+  <script src="model.js?v=4a6447573fac" defer></script>
   <script src="monthly.js?v=d62bca7bac77" defer></script>
-  <script src="app.js?v=b4d271d15bf3" defer></script>
+  <script src="app.js?v=9cb35fd2af76" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#report-content">К содержанию отчёта</a>

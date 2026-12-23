@@ -59,6 +59,19 @@
     return ['engine','searcher','region','device','language'].every(key => a[key] === b[key]) &&
       ['regionId','index','depth'].every(key => a[key] === null || b[key] === null || a[key] === b[key]);
   }
+  // Topvisor's two Surgut smartphone regions use different collection methods.
+  // Only compare top-3/top-10 membership. Exact movements still require identical settings.
+  function sameTopMarket(before,after,engine) {
+    if (sameSettings(before,after,engine)) return true;
+    if (engine!=='yandex' || !before || !after) return false;
+    const pair=[before,after].map(s=>settingsContext(s,engine));
+    const indexes=new Set(pair.map(s=>s.index));
+    return indexes.has('3718') && indexes.has('712561') &&
+      pair.every(s=>s.searcher==='0' && s.region==='сургут' && (s.regionId===null || s.regionId==='973') &&
+        s.language==='ru' && s.device==='mobile' && (s.depth===null || s.depth>=10)) &&
+      [before,after].some(s=>Number(s.engines?.yandex?.index)===712561 && s.engines.yandex.mode==='serp' &&
+        s.engines.yandex.provider==='topvisor' && s.sourceKey==='topvisor:29706904');
+  }
   function observation(snapshot, row, engine) {
     const saved = row?.observations?.[engine];
     const status = saved?.status || (!row || !own(row,engine) ? 'missing' : row[engine] === null ? 'not_found' : 'found');
@@ -147,7 +160,7 @@
         const beforeObservation = observation(before,baseline || (renamed ? null : old),engine), afterObservation = observation(after,current,engine);
         const previous = beforeObservation.value;
         const initial = startMap.get(id);
-        const initialMatches = initial && normalize(initial.query) === normalize(display.query) && sameSettings(start,after,engine);
+        const initialMatches = initial && normalize(initial.query) === normalize(display.query) && sameTopMarket(start,after,engine);
         const startObservation = observation(start,(start && baseline) || (initialMatches ? initial : null),engine);
         row[engine] = {start:startObservation.value, before:previous, after:afterObservation.value,
           observations:{start:startObservation,before:beforeObservation,after:afterObservation},
@@ -159,7 +172,7 @@
     for (const engine of ENGINES) {
       const comparableRows = rows.filter(r => (!r.isNew || r.baselineOutside) && r[engine].before !== undefined && r[engine].after !== undefined);
       const currentRows = rows.filter(r => r[engine].after !== undefined);
-      const comparable = matches[engine] && comparableRows.length > 0;
+      const comparable = sameTopMarket(before,after,engine) && comparableRows.length > 0;
       const population = comparable ? comparableRows : currentRows;
       const count = (side, top) => population.filter(r => typeof r[engine][side] === 'number' && r[engine][side] <= top).length;
       stats[engine] = {comparable, total:population.length, currentTotal:currentRows.length,
@@ -220,6 +233,13 @@
           check(item.status !== 'not_found' || row[engine] === null, `${label}: отсутствие сайта не подтверждено.`);
           check(!own(item,'depth') || (Number.isInteger(item.depth) && item.depth > 0), `${label}: неверная глубина замера.`);
           check(!item.url || !!safeHref(item.url), `${label}: небезопасный URL замера.`);
+            if (item.recheck) {
+              const repeat = item.recheck;
+              check(validDate(repeat.checkedAt) && repeat.checkedAt >= snapshotDate(snapshot,engine) &&
+                Number.isInteger(repeat.depth) && repeat.depth>=10 &&
+                ((repeat.status==='found' && Number.isInteger(repeat.position) && repeat.position>=1 && repeat.position<=repeat.depth) ||
+                (repeat.status==='not_found' && repeat.position===null)), `${label}: некорректная перепроверка позиции.`);
+            }
         }
       }
     }
